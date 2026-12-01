@@ -353,22 +353,32 @@
       // 4. Built-in Expandable Statute Cards
       if (matches.length > 0) {
         html += matches.map(function(s) {
-                 const subsHtml = s.substatutes.map(function(sub) {
-         const penaltyText = sub.fine || (typeof getStatutoryPenalty === 'function' ? getStatutoryPenalty(sub.sec + ' ' + sub.name) : '');
-         const penaltyHtml = penaltyText
-           ? '<div style="display:inline-block; background:#fef7e0; color:#b06000; border:1px solid #f9ab00; border-radius:6px; padding:3px 8px; font-size:12px; font-weight:bold; margin:4px 0 6px 0;">💰 ' + escapeHTML(penaltyText) + '</div><br>'
-           : '';
+                           const subsHtml = s.substatutes.map(function(sub) {
+            const penaltyText = sub.fine || (typeof getStatutoryPenalty === 'function' ? getStatutoryPenalty(sub.sec + ' ' + sub.name) : '');
+            const penaltyHtml = penaltyText
+              ? '<div style="display:inline-block; background:#fef7e0; color:#b06000; border:1px solid #f9ab00; border-radius:6px; padding:3px 8px; font-size:12px; font-weight:bold; margin:4px 0 6px 0;">💰 ' + escapeHTML(penaltyText) + '</div><br>'
+              : '';
 
-         return '<div class="sub-item">' +
-           '<div style="font-weight:bold; color:#1a73e8; font-size:14px;">' + escapeHTML(sub.sec) + ' — ' + escapeHTML(sub.name) + '</div>' +
-           '<div style="font-size:13px; color:#3c4043; margin:4px 0 6px 0;">' + escapeHTML(sub.desc) + '</div>' +
-           penaltyHtml +
-           '<a href="' + escapeHTML(sub.url) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Read Official Section Text ↗</a>' +
-         '</div>';
-       }).join('');
+            return '<div class="sub-item">' +
+              '<div style="font-weight:bold; color:#1a73e8; font-size:14px;">' + escapeHTML(sub.sec) + ' — ' + escapeHTML(sub.name) + '</div>' +
+              '<div style="font-size:13px; color:#3c4043; margin:4px 0 6px 0;">' + escapeHTML(sub.desc) + '</div>' +
+              penaltyHtml +
+              '<a href="' + escapeHTML(sub.url) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Read Official Section Text ↗</a>' +
+            '</div>';
+          }).join('');
+
+          return '<div class="statute-card" onclick="toggleSubstatutes(\'' + s.id + '\')">' +
+            '<div class="card-meta">' + escapeHTML(s.jurisdiction.toUpperCase()) + ' • ' + escapeHTML(s.code) + '</div>' +
+            '<div class="card-title">' + escapeHTML(s.title) + '</div>' +
+            '<div class="card-text">' + escapeHTML(s.summary) + '</div>' +
+            '<div id="arrow-' + s.id + '" style="font-size:13px; font-weight:bold; color:#1a73e8;">▼ Click to View Substatutes (' + s.substatutes.length + ')</div>' +
+            '<div id="sub-' + s.id + '" class="substatute-list" data-count="' + s.substatutes.length + '">' + subsHtml + '</div>' +
+          '</div>';
+        }).join('');
       }
 
       resultsDiv.innerHTML = html;
+
 
                 // 5A. Live NY Open Legislation API (When State is New York)
       if (activeState === 'New York' && (currentFilter === 'all' || currentFilter === 'state')) {
