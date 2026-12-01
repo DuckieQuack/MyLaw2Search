@@ -415,12 +415,25 @@
           const fedLoader = document.getElementById('fedApiLoading');
           if (fedLoader) fedLoader.remove();
 
-          if (!fedItems || fedItems.length === 0) {
-            if (resultsDiv.innerHTML.trim() === '') {
-              resultsDiv.innerHTML = '<div class="card"><div class="card-title">No matching statutes or regulations found</div><div class="card-text">Try searching by a specific section number (e.g., <strong>1180</strong>, <strong>120.00</strong>, <strong>49 CFR 395</strong>) or switch to <strong>All Laws</strong>.</div></div>';
-            }
+                    if (!fedItems || fedItems.length === 0) {
+            const directEcfrSearch = currentFilter === 'dot'
+              ? 'https://ecfr.gov' + encodeURIComponent(topicQuery) + '&search%5Bhierarchy%5D%5Btitle%5D=49'
+              : 'https://ecfr.gov' + encodeURIComponent(topicQuery);
+            const directFedReg = 'https://federalregister.gov' + encodeURIComponent(topicQuery) + (currentFilter === 'dot' ? '&conditions%5Bagencies%5D%5B%5D=transportation-department' : '');
+
+            const portalHtml =
+              '<div class="statute-card" onclick="window.open(\'' + directEcfrSearch + '\', \'_blank\')">' +
+                '<div class="card-meta">' + (currentFilter === 'dot' ? 'DOT / FMCSA • 49 CFR OFFICIAL PORTAL' : 'FEDERAL CFR & REGISTER PORTAL') + '</div>' +
+                '<div class="card-title">Search Official Federal Regulations for "' + escapeHTML(topicQuery) + '"</div>' +
+                '<div class="card-text">Open live Title 49 CFR (FMCSA / NHTSA / FRA) and Federal Register rules matching your query.</div>' +
+                '<a href="' + directEcfrSearch + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Search eCFR (49 CFR) ↗</a>' +
+                '<a href="' + directFedReg + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Search Federal Register ↗</a>' +
+              '</div>';
+
+            resultsDiv.insertAdjacentHTML('beforeend', portalHtml);
             return;
           }
+
 
           const fedSubHtml = fedItems.map(function(item) {
             const titleNum = (item.hierarchy_headings && item.hierarchy_headings.title) ? item.hierarchy_headings.title : 'Federal CFR';
