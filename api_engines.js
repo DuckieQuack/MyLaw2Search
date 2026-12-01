@@ -254,7 +254,7 @@ async function fetchCourtListenerOpinions(query, stateName, callback) {
     callback([]);
     return;
   }
-  const apiBase = ['https:', '', '://courtlistener.com', 'api', 'rest', 'v4', 'search'].join('/');
+  const apiBase = ['https:', '', 'www.courtlistener.com', 'api', 'rest', 'v4', 'search'].join('/');
   const courtParam = stateName === 'New York'
     ? '&court=ny+nyappdiv+nyappterm+nysupct+ca2+nyed+nynd+nysd+nywd'
     : '';
