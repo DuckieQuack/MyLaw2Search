@@ -353,22 +353,19 @@
       // 4. Built-in Expandable Statute Cards
       if (matches.length > 0) {
         html += matches.map(function(s) {
-          const subsHtml = s.substatutes.map(function(sub) {
-            return '<div class="sub-item">' +
-              '<div style="font-weight:bold; color:#1a73e8; font-size:14px;">' + escapeHTML(sub.sec) + ' — ' + escapeHTML(sub.name) + '</div>' +
-              '<div style="font-size:13px; color:#3c4043; margin:4px 0 6px 0;">' + escapeHTML(sub.desc) + '</div>' +
-              '<a href="' + escapeHTML(sub.url) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Read Official Section Text ↗</a>' +
-            '</div>';
-          }).join('');
+                 const subsHtml = s.substatutes.map(function(sub) {
+         const penaltyText = sub.fine || (typeof getStatutoryPenalty === 'function' ? getStatutoryPenalty(sub.sec + ' ' + sub.name) : '');
+         const penaltyHtml = penaltyText
+           ? '<div style="display:inline-block; background:#fef7e0; color:#b06000; border:1px solid #f9ab00; border-radius:6px; padding:3px 8px; font-size:12px; font-weight:bold; margin:4px 0 6px 0;">💰 ' + escapeHTML(penaltyText) + '</div><br>'
+           : '';
 
-          return '<div class="statute-card" onclick="toggleSubstatutes(\'' + s.id + '\')">' +
-            '<div class="card-meta">' + escapeHTML(s.jurisdiction.toUpperCase()) + ' • ' + escapeHTML(s.code) + '</div>' +
-            '<div class="card-title">' + escapeHTML(s.title) + '</div>' +
-            '<div class="card-text">' + escapeHTML(s.summary) + '</div>' +
-            '<div id="arrow-' + s.id + '" style="font-size:13px; font-weight:bold; color:#1a73e8;">▼ Click to View Substatutes (' + s.substatutes.length + ')</div>' +
-            '<div id="sub-' + s.id + '" class="substatute-list" data-count="' + s.substatutes.length + '">' + subsHtml + '</div>' +
-          '</div>';
-        }).join('');
+         return '<div class="sub-item">' +
+           '<div style="font-weight:bold; color:#1a73e8; font-size:14px;">' + escapeHTML(sub.sec) + ' — ' + escapeHTML(sub.name) + '</div>' +
+           '<div style="font-size:13px; color:#3c4043; margin:4px 0 6px 0;">' + escapeHTML(sub.desc) + '</div>' +
+           penaltyHtml +
+           '<a href="' + escapeHTML(sub.url) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Read Official Section Text ↗</a>' +
+         '</div>';
+       }).join('');
       }
 
       resultsDiv.innerHTML = html;
@@ -382,20 +379,26 @@
           if (loader) loader.remove();
           if (!items || items.length === 0) return;
 
-          const subItemsHtml = items.map(function(entry) {
-            const doc = entry.result || entry;
-            const lawId = doc.lawId || '';
-            const lawName = doc.lawName || lawId || 'NY Law';
-            const locationId = doc.locationId || '';
-            const docTitle = doc.title || ('Section ' + locationId);
-            const secUrl = ['https:', '', 'www.nysenate.gov', 'legislation', 'laws', lawId, locationId].join('/');
+                 const subItemsHtml = items.map(function(entry) {
+         const doc = entry.result || entry;
+         const lawId = doc.lawId || '';
+         const lawName = doc.lawName || lawId || 'NY Law';
+         const locationId = doc.locationId || '';
+         const docTitle = doc.title || ('Section ' + locationId);
+         const secUrl = ['https:', '', 'www.nysenate.gov', 'legislation', 'laws', lawId, locationId].join('/');
+         const penaltyText = typeof getStatutoryPenalty === 'function' ? getStatutoryPenalty(lawId + ' ' + locationId + ' ' + docTitle) : '';
+         const penaltyHtml = penaltyText
+           ? '<div style="display:inline-block; background:#fef7e0; color:#b06000; border:1px solid #f9ab00; border-radius:6px; padding:3px 8px; font-size:12px; font-weight:bold; margin:4px 0 6px 0;">💰 ' + escapeHTML(penaltyText) + '</div><br>'
+           : '';
 
-            return '<div class="sub-item">' +
-              '<div style="font-weight:bold; color:#1a73e8; font-size:14px;">' + escapeHTML(lawName) + ' § ' + escapeHTML(locationId) + ' — ' + escapeHTML(docTitle) + '</div>' +
-              '<div style="font-size:12px; color:#5f6368; margin:3px 0 6px 0;">Official NY Consolidated Law (' + escapeHTML(lawId) + ')</div>' +
-              '<a href="' + secUrl + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Read Full Official Section on NYSenate.gov ↗</a>' +
-            '</div>';
-          }).join('');
+         return '<div class="sub-item">' +
+           '<div style="font-weight:bold; color:#1a73e8; font-size:14px;">' + escapeHTML(lawName) + ' § ' + escapeHTML(locationId) + ' — ' + escapeHTML(docTitle) + '</div>' +
+           '<div style="font-size:12px; color:#5f6368; margin:3px 0 6px 0;">Official NY Consolidated Law (' + escapeHTML(lawId) + ')</div>' +
+           penaltyHtml +
+           '<a href="' + secUrl + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Read Full Official Section on NYSenate.gov ↗</a>' +
+         '</div>';
+       }).join('');
+
 
           const apiCardHtml =
             '<div class="statute-card" onclick="toggleSubstatutes(\'ny-live-api\')">' +
