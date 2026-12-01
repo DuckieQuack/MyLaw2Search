@@ -245,7 +245,7 @@ function getStatutoryPenalty(codeOrSec) {
 const COURTLISTENER_TOKEN = 'YOUR_FREE_COURTLISTENER_TOKEN'; // Optional free token at ://courtlistener.com
 
 async function fetchCourtListenerOpinions(query, stateName, callback) {
-  if (!COURTLISTENER_TOKEN || COURTLISTENER_TOKEN === 'YOUR_FREE_COURTLISTENER_TOKEN') {
+  if (!COURTLISTENER_TOKEN || COURTLISTENER_TOKEN === 'dca83942b7a367efef8c5bdd45e1970cfc593ed8') {
     callback([]);
     return;
   }
