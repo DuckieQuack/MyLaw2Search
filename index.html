@@ -84,28 +84,52 @@
     let currentFilter = 'all';
     let userCity = '';
     let userState = '';
-          const NY_SENATE_KEY = 'A3vbNaM9sFJ7OJvDrEaeyXw0q7acqZaF';
+              const NY_SENATE_KEY = 'A3vbNaM9sFJ7OJvDrEaeyXw0q7acqZaF';
 
-    function fetchNySenateLaws(query, callback) {
-      const base = ['https:', '', 'legislation.nysenate.gov', 'api', '3', 'laws', 'search'].join('/');
-      const url = base + '?term=' + encodeURIComponent(query) + '&limit=8&key=' + encodeURIComponent(NY_SENATE_KEY);
-
-      fetch(url)
-        .then(function(res) {
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          return res.json();
-        })
-        .then(function(data) {
-          if (data && data.success && data.result && data.result.items) {
-            callback(data.result.items);
-          } else {
-            callback([]);
-          }
-        })
-        .catch(function() {
-          callback([]);
-        });
+    async function safeFetchJson(url, timeoutMs = 8000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.json();
+      } catch (err) {
+        clearTimeout(timer);
+        console.warn('API fallback triggered:', url, err.message);
+        return null;
+      }
     }
+
+    async function fetchNySenateLaws(query, callback) {
+      const base = ['https:', '', 'legislation.nysenate.gov', 'api', '3', 'laws', 'search'].join('/');
+      const url = base + '?term=' + encodeURIComponent(query) + '&limit=15&key=' + encodeURIComponent(NY_SENATE_KEY);
+      const data = await safeFetchJson(url);
+
+      if (data && data.success && data.result && Array.isArray(data.result.items)) {
+        const priorityOrder = { PEN: 1, VAT: 2, CPL: 3, CVP: 4 };
+        const sorted = data.result.items.sort(function(a, b) {
+          const lawA = (a.result || a).lawId || '';
+          const lawB = (b.result || b).lawId || '';
+          return (priorityOrder[lawA] || 99) - (priorityOrder[lawB] || 99);
+        });
+        callback(sorted);
+      } else {
+        callback([]);
+      }
+    }
+
+    async function fetchFederalEcfr(query, filterType, callback) {
+      const titleParam = filterType === 'dot' ? '&title=49' : '';
+      const url = 'https://ecfr.gov' + encodeURIComponent(query) + titleParam + '&per_page=10';
+      const data = await safeFetchJson(url);
+      if (data && Array.isArray(data.results)) {
+        callback(data.results);
+      } else {
+        callback([]);
+      }
+    }
+
 
 
           const STATE_MAP = {
