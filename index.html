@@ -439,15 +439,16 @@
           }
 
 
-          const fedSubHtml = fedItems.map(function(item) {
+                    const fedSubHtml = fedItems.map(function(item) {
             const titleNum = (item.hierarchy_headings && item.hierarchy_headings.title) ? item.hierarchy_headings.title : 'Federal CFR';
-            const secHeading = (item.headings && item.headings.section) || (item.hierarchy && item.hierarchy.section) || 'Federal Regulation';
+            const rawHeading = (item.headings && item.headings.section) || (item.hierarchy && item.hierarchy.section) || 'Federal Regulation';
+            const secHeading = rawHeading.replace(/<[^>]*>/g, '');
             const snippet = (item.full_text_excerpt || '').replace(/<[^>]*>/g, '');
             const tCode = item.hierarchy && item.hierarchy.title ? item.hierarchy.title : '';
             const sCode = item.hierarchy && item.hierarchy.section ? item.hierarchy.section : '';
             const ecfrUrl = (tCode && sCode)
-              ? 'https://ecfr.gov' + encodeURIComponent(tCode) + '/section-' + encodeURIComponent(sCode)
-              : 'https://ecfr.gov' + encodeURIComponent(topicQuery);
+              ? ['https:', '', 'www.ecfr.gov', 'current', 'title-' + encodeURIComponent(tCode), 'section-' + encodeURIComponent(sCode)].join('/')
+              : ['https:', '', 'www.ecfr.gov', 'search'].join('/') + '?search%5Bquery%5D=' + encodeURIComponent(topicQuery);
 
             return '<div class="sub-item">' +
               '<div style="font-weight:bold; color:#1a73e8; font-size:14px;">' + escapeHTML(secHeading) + ' (' + escapeHTML(titleNum) + ')</div>' +
@@ -455,6 +456,7 @@
               '<a href="' + ecfrUrl + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Read Official eCFR Section ↗</a>' +
             '</div>';
           }).join('');
+
 
           const fedLabel = currentFilter === 'dot' ? 'DOT / FMCSA (49 CFR)' : 'FEDERAL CODE & REGULATIONS (eCFR)';
           const fedCardHtml =
