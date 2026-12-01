@@ -339,13 +339,11 @@
         }).join('');
       }
 
-      resultsDiv.innerHTML = html;
-            if (activeState === 'New York' && (currentFilter === 'all' || currentFilter === 'state')) {
+            resultsDiv.innerHTML = html;
+      if (activeState === 'New York' && (currentFilter === 'all' || currentFilter === 'state')) {
         resultsDiv.insertAdjacentHTML('beforeend', '<div id="nyApiLoading" style="color:#5f6368; font-size:13px; padding:6px 0;">Searching live NY Senate Consolidated Laws (50,000+ sections)...</div>');
         const apiTerm = /\bebikes?\b|\be-bikes?\b/i.test(topicQuery) ? 'bicycle with electric assist' : topicQuery;
         fetchNySenateLaws(apiTerm, function(items) {
-
-        fetchNySenateLaws(topicQuery, function(items) {
           const loader = document.getElementById('nyApiLoading');
           if (loader) loader.remove();
 
@@ -379,6 +377,7 @@
         });
       }
     }
+
 
     function loadRecentBills() {
       const list = document.getElementById('recentBillsList');
