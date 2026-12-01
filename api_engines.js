@@ -271,21 +271,3 @@ async function fetchCourtListenerOpinions(query, stateName, callback) {
     callback([]);
   }
 }
-
-  const apiBase = ['https:', '', '://courtlistener.com', 'api', 'rest', 'v4', 'search'].join('/');
-  const courtParam = stateName === 'New York'
-    ? '&court=ny+nyappdiv+nyappterm+nysupct+ca2+nyed+nynd+nysd+nywd'
-    : '';
-  const url = apiBase + '/?q=' + encodeURIComponent(query) + '&type=o' + courtParam;
-
-   try {
-    const res = await fetch(url, {
-      headers: { 'Authorization': 'Token ' + COURTLISTENER_TOKEN }
-    });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
-    callback(Array.isArray(data.results) ? data.results : []);
-  } catch (err) {
-    callback([]);
-  }
-}
