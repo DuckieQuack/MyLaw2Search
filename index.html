@@ -397,10 +397,59 @@
               '<div id="sub-ny-live-api" class="substatute-list open" data-count="' + items.length + '">' + subItemsHtml + '</div>' +
             '</div>';
 
-          resultsDiv.insertAdjacentHTML('beforeend', apiCardHtml);
+                    resultsDiv.insertAdjacentHTML('beforeend', apiCardHtml);
+        });
+      }
+
+      if (currentFilter === 'all' || currentFilter === 'dot' || currentFilter === 'federal') {
+        resultsDiv.insertAdjacentHTML(
+          'beforeend',
+          '<div id="fedApiLoading" style="color:#5f6368; font-size:13px; padding:6px 0;">Searching live Federal & DOT/FMCSA regulations (eCFR)...</div>'
+        );
+
+        fetchFederalEcfr(topicQuery, currentFilter, function(fedItems) {
+          const fedLoader = document.getElementById('fedApiLoading');
+          if (fedLoader) fedLoader.remove();
+
+          if (!fedItems || fedItems.length === 0) {
+            if (resultsDiv.innerHTML.trim() === '') {
+              resultsDiv.innerHTML = '<div class="card"><div class="card-title">No matching statutes or regulations found</div><div class="card-text">Try searching by a specific section number (e.g., <strong>1180</strong>, <strong>120.00</strong>, <strong>49 CFR 395</strong>) or switch to <strong>All Laws</strong>.</div></div>';
+            }
+            return;
+          }
+
+          const fedSubHtml = fedItems.map(function(item) {
+            const titleNum = (item.hierarchy_headings && item.hierarchy_headings.title) ? item.hierarchy_headings.title : 'Federal CFR';
+            const secHeading = (item.headings && item.headings.section) || (item.hierarchy && item.hierarchy.section) || 'Federal Regulation';
+            const snippet = (item.full_text_excerpt || '').replace(/<[^>]*>/g, '');
+            const tCode = item.hierarchy && item.hierarchy.title ? item.hierarchy.title : '';
+            const sCode = item.hierarchy && item.hierarchy.section ? item.hierarchy.section : '';
+            const ecfrUrl = (tCode && sCode)
+              ? 'https://ecfr.gov' + encodeURIComponent(tCode) + '/section-' + encodeURIComponent(sCode)
+              : 'https://ecfr.gov' + encodeURIComponent(topicQuery);
+
+            return '<div class="sub-item">' +
+              '<div style="font-weight:bold; color:#1a73e8; font-size:14px;">' + escapeHTML(secHeading) + ' (' + escapeHTML(titleNum) + ')</div>' +
+              '<div style="font-size:12px; color:#5f6368; margin:3px 0 6px 0;">' + escapeHTML(snippet.slice(0, 180)) + '...</div>' +
+              '<a href="' + ecfrUrl + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Read Official eCFR Section ↗</a>' +
+            '</div>';
+          }).join('');
+
+          const fedLabel = currentFilter === 'dot' ? 'DOT / FMCSA (49 CFR)' : 'FEDERAL CODE & REGULATIONS (eCFR)';
+          const fedCardHtml =
+            '<div class="statute-card" onclick="toggleSubstatutes(\'fed-live-api\')">' +
+              '<div class="card-meta">LIVE ' + fedLabel + ' • ' + fedItems.length + ' MATCHING SECTIONS</div>' +
+              '<div class="card-title">Live Federal Regulations Matching "' + escapeHTML(topicQuery) + '"</div>' +
+              '<div class="card-text">Pulled directly from the official Electronic Code of Federal Regulations (eCFR).</div>' +
+              '<div id="arrow-fed-live-api" style="font-size:13px; font-weight:bold; color:#1a73e8;">▲ Hide Substatutes (' + fedItems.length + ')</div>' +
+              '<div id="sub-fed-live-api" class="substatute-list open" data-count="' + fedItems.length + '">' + fedSubHtml + '</div>' +
+            '</div>';
+
+          resultsDiv.insertAdjacentHTML('beforeend', fedCardHtml);
         });
       }
     }
+
 
 
     function loadRecentBills() {
