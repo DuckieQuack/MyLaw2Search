@@ -270,4 +270,51 @@ async function fetchCourtListenerOpinions(query, stateName, callback) {
   } catch (err) {
     callback([]);
   }
+    try {
+    const res = await fetch(url, {
+      headers: { 'Authorization': 'Token ' + COURTLISTENER_TOKEN }
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    callback(Array.isArray(data.results) ? data.results : []);
+  } catch (err) {
+    callback([]);
+  }
+}
+
+// 10. One-Click Copy Citation & Shareable Search URL Helpers
+function copyCitationText(btnEl, textToCopy) {
+  if (!navigator.clipboard) return;
+  navigator.clipboard.writeText(textToCopy).then(function() {
+    const orig = btnEl.textContent;
+    btnEl.textContent = '✅ Copied!';
+    btnEl.style.background = '#e6f4ea';
+    btnEl.style.color = '#137333';
+    btnEl.style.borderColor = '#137333';
+    setTimeout(function() {
+      btnEl.textContent = orig;
+      btnEl.style.background = '#f1f3f4';
+      btnEl.style.color = '#3c4043';
+      btnEl.style.borderColor = '#dadce0';
+    }, 1800);
+  });
+}
+
+function updateSearchUrlParams(query, filter) {
+  if (!window.history || !window.history.replaceState) return;
+  const params = new URLSearchParams(window.location.search);
+  if (query) {
+    params.set('q', query);
+  } else {
+    params.delete('q');
+  }
+  if (filter && filter !== 'all') {
+    params.set('filter', filter);
+  } else {
+    params.delete('filter');
+  }
+  const newUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
+  window.history.replaceState({}, '', newUrl);
+}
+
 }
