@@ -1,5 +1,6 @@
 (function () {
   const SHEET_CSV_URL = "https://google.com";
+  const DONATE_URL = "https://buy.stripe.com/3cI00l1tx1FF3w07Pr7wA03";
 
   const defaultNationalAds = [
     {
@@ -50,10 +51,8 @@
   }
 
   async function mountAndRenderFooterAd() {
-    // Remove any duplicate ad wrappers if ads.js was loaded more than once
     document.querySelectorAll("#ad-footer-wrapper").forEach(el => el.remove());
 
-    // Create a single clean footer wrapper at the very bottom of the page
     const wrapper = document.createElement("div");
     wrapper.id = "ad-footer-wrapper";
     wrapper.style.cssText = "width: 100%; background: #f8f9fa; border-top: 1px solid #e0e0e0; padding: 14px 10px; text-align: center; margin-top: 40px; box-sizing: border-box;";
@@ -62,8 +61,10 @@
         Sponsored Legal Resources
       </div>
       <div id="dynamic-footer-banner" style="max-width: 728px; height: 90px; margin: 0 auto; overflow: hidden; border-radius: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.08);"></div>
-      <div style="margin-top: 6px; font-size: 11px;">
+      <div style="margin-top: 8px; font-size: 11px; color: #666;">
         <a href="advertise.html" style="color: #555; text-decoration: underline;">Advertise your law firm or local legal service here</a>
+        &nbsp;•&nbsp;
+        <a href="${DONATE_URL}" target="_blank" rel="noopener noreferrer" style="color: #2b6cb0; font-weight: 600; text-decoration: underline;">☕ Support MyLaw2Search</a>
       </div>
     `;
     document.body.appendChild(wrapper);
