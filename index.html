@@ -46,10 +46,12 @@
     <h1>MyLaw<span>2</span>Search</h1>
     <p class="subtitle">Search Local, State, Federal & DOT Laws and Regulations</p>
 
-    <div class="location-bar">
+        <div class="location-bar">
       <button class="loc-btn" onclick="detectLocation()">📍 Use My Location</button>
       <span id="locationStatus">Location not set (defaults to New York / Nationwide)</span>
+      <button class="loc-btn" style="margin-left:8px;" onclick="copyCitationText(this, window.location.href)">🔗 Copy Search Link</button>
     </div>
+
 
     <div class="search-box">
       <input type="text" id="searchInput" placeholder="Search 49 CFR, parking ordinances, state statutes..." onkeydown="if(event.key==='Enter') runSearch()" />
