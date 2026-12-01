@@ -316,3 +316,53 @@ function updateSearchUrlParams(query, filter) {
   const newUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
   window.history.replaceState({}, '', newUrl);
 }
+
+// 11. Auto-Attach "📋 Copy Citation" Buttons to Every Live API & Direct Citation Card
+window.addEventListener('DOMContentLoaded', function() {
+  const resultsEl = document.getElementById('results');
+  if (!resultsEl || !window.MutationObserver) return;
+
+  const observer = new MutationObserver(function() {
+    // Attach to all .sub-item rows (Live NY Senate, eCFR, Open States, CourtListener & Built-in)
+    resultsEl.querySelectorAll('.sub-item').forEach(function(item) {
+      if (item.querySelector('.auto-copy-btn')) return;
+      const titleEl = item.querySelector('div');
+      const linkEl = item.querySelector('a');
+      if (!titleEl || !linkEl) return;
+
+      const citeText = titleEl.textContent.trim();
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'auto-copy-btn';
+      btn.textContent = '📋 Copy Citation';
+      btn.style.cssText = 'margin-left:12px; background:#f1f3f4; color:#3c4043; border:1px solid #dadce0; border-radius:6px; padding:2px 8px; font-size:12px; cursor:pointer;';
+      btn.onclick = function(e) {
+        e.stopPropagation();
+        copyCitationText(btn, citeText);
+      };
+      linkEl.insertAdjacentElement('afterend', btn);
+    });
+
+    // Attach to top-level Direct Citation Match cards (e.g., "VTL 1180", "49 CFR 395.3")
+    resultsEl.querySelectorAll('.statute-card').forEach(function(card) {
+      if (card.querySelector('.substatute-list') || card.querySelector('.auto-copy-btn')) return;
+      const titleEl = card.querySelector('.card-title');
+      const linkEl = card.querySelector('a');
+      if (!titleEl || !linkEl) return;
+
+      const citeText = titleEl.textContent.trim();
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'auto-copy-btn';
+      btn.textContent = '📋 Copy Citation';
+      btn.style.cssText = 'margin-left:12px; background:#f1f3f4; color:#3c4043; border:1px solid #dadce0; border-radius:6px; padding:2px 8px; font-size:12px; cursor:pointer;';
+      btn.onclick = function(e) {
+        e.stopPropagation();
+        copyCitationText(btn, citeText);
+      };
+      linkEl.insertAdjacentElement('afterend', btn);
+    });
+  });
+
+  observer.observe(resultsEl, { childList: true, subtree: true });
+});
