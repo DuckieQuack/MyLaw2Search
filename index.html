@@ -120,11 +120,12 @@
       }
     }
 
-        async function fetchFederalEcfr(query, filterType, callback) {
+            async function fetchFederalEcfr(query, filterType, callback) {
+      const apiBase = ['https:', '', 'www.ecfr.gov', 'api', 'search', 'v1', 'results'].join('/');
       const agencyParam = filterType === 'dot'
         ? '&agency_slugs[]=transportation-department&agency_slugs[]=federal-motor-carrier-safety-administration'
         : '';
-      const url = 'https://ecfr.gov' + encodeURIComponent(query) + agencyParam + '&per_page=10';
+      const url = apiBase + '?query=' + encodeURIComponent(query) + agencyParam + '&per_page=10';
       const data = await safeFetchJson(url);
 
       if (data && Array.isArray(data.results) && data.results.length > 0) {
@@ -133,6 +134,7 @@
         callback([]);
       }
     }
+
 
 
 
