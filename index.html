@@ -120,7 +120,7 @@
       }
     }
 
-            async function fetchFederalEcfr(query, filterType, callback) {
+                async function fetchFederalEcfr(query, filterType, callback) {
       const apiBase = ['https:', '', 'www.ecfr.gov', 'api', 'search', 'v1', 'results'].join('/');
       const agencyParam = filterType === 'dot'
         ? '&agency_slugs[]=transportation-department&agency_slugs[]=federal-motor-carrier-safety-administration'
@@ -134,6 +134,7 @@
         callback([]);
       }
     }
+
 
 
 
