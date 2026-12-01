@@ -316,5 +316,3 @@ function updateSearchUrlParams(query, filter) {
   const newUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
   window.history.replaceState({}, '', newUrl);
 }
-
-}
