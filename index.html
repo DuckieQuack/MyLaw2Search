@@ -475,21 +475,51 @@
 
 
 
-    function loadRecentBills() {
+        async function loadRecentBills() {
       const list = document.getElementById('recentBillsList');
       if (!list) return;
+
       const congressLaws = ['https:', '', 'www.congress.gov', 'public-laws', '119th-congress'].join('/');
       const fedRegRecent = ['https:', '', 'www.federalregister.gov', 'presidential-documents'].join('/');
-      list.innerHTML =
-        '<div style="padding:6px 0; border-top:1px solid #e0e0e0;">' +
-          '<a href="' + congressLaws + '" target="_blank" rel="noopener" style="color:#1a0dab; font-weight:bold; text-decoration:none;">119th Congress — Newly Enacted Public Laws (Congress.gov) ↗</a>' +
-          '<div style="font-size:11px; color:#5f6368; margin-top:2px;">Official U.S. Congress statutory enactments & public law numbers</div>' +
-        '</div>' +
-        '<div style="padding:6px 0; border-top:1px solid #e0e0e0;">' +
-          '<a href="' + fedRegRecent + '" target="_blank" rel="noopener" style="color:#1a0dab; font-weight:bold; text-decoration:none;">Recent Presidential Proclamations & Executive Orders (FederalRegister.gov) ↗</a>' +
-          '<div style="font-size:11px; color:#5f6368; margin-top:2px;">Official daily Federal Register executive actions</div>' +
-        '</div>';
+      const apiBase = ['https:', '', 'www.federalregister.gov', 'api', 'v1', 'documents.json'].join('/');
+
+      const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+      const url = apiBase +
+        '?conditions%5Btype%5D%5B%5D=PRESDOCU' +
+        '&conditions%5Bpublication_date%5D%5Bgte%5D=' + thirtyDaysAgo +
+        '&per_page=5&order=newest';
+
+      const data = await safeFetchJson(url, 7000);
+
+      if (data && Array.isArray(data.results) && data.results.length > 0) {
+        const itemsHtml = data.results.map(function(doc) {
+          const docTitle = doc.title || 'Presidential Document';
+          const docType = doc.subtype || doc.type || 'Executive Action';
+          const pubDate = doc.publication_date || '';
+          const docUrl = doc.html_url || fedRegRecent;
+
+          return '<div style="padding:7px 0; border-top:1px solid #e0e0e0;">' +
+            '<div style="font-size:11px; font-weight:bold; color:#188038;">' + escapeHTML(docType.toUpperCase()) + ' • ' + escapeHTML(pubDate) + '</div>' +
+            '<a href="' + escapeHTML(docUrl) + '" target="_blank" rel="noopener" style="color:#1a0dab; font-weight:bold; text-decoration:none; display:block; margin-top:2px;">' + escapeHTML(docTitle) + ' ↗</a>' +
+          '</div>';
+        }).join('');
+
+        list.innerHTML = itemsHtml +
+          '<div style="padding-top:8px; border-top:1px solid #e0e0e0; margin-top:4px; font-size:12px;">' +
+            '<a href="' + fedRegRecent + '" target="_blank" rel="noopener" style="color:#1a73e8; font-weight:bold; text-decoration:none; margin-right:14px;">View All Presidential Documents ↗</a>' +
+            '<a href="' + congressLaws + '" target="_blank" rel="noopener" style="color:#1a73e8; font-weight:bold; text-decoration:none;">119th Congress Public Laws ↗</a>' +
+          '</div>';
+      } else {
+        list.innerHTML =
+          '<div style="padding:6px 0; border-top:1px solid #e0e0e0;">' +
+            '<a href="' + fedRegRecent + '" target="_blank" rel="noopener" style="color:#1a0dab; font-weight:bold; text-decoration:none;">Federal Register — Recent Presidential Documents & Executive Orders ↗</a>' +
+          '</div>' +
+          '<div style="padding:6px 0; border-top:1px solid #e0e0e0;">' +
+            '<a href="' + congressLaws + '" target="_blank" rel="noopener" style="color:#1a0dab; font-weight:bold; text-decoration:none;">119th Congress — Newly Enacted Public Laws ↗</a>' +
+          '</div>';
+      }
     }
+
 
     loadRecentBills();
   </script>
