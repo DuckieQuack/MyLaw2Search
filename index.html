@@ -525,21 +525,24 @@
           const caseLoader = document.getElementById('caseApiLoading');
           if (caseLoader) caseLoader.remove();
 
-          if (!cases || cases.length === 0) {
-            if (currentFilter === 'caselaw') {
-              const clSearchUrl = ['https:', '', 'www.courtlistener.com', ''].join('/') + '?q=' + encodeURIComponent(topicQuery) + '&type=o';
-              resultsDiv.insertAdjacentHTML(
-                'beforeend',
-                '<div class="statute-card" onclick="window.open(\'' + clSearchUrl + '\', \'_blank\')">' +
-                  '<div class="card-meta">COURTLISTENER CASE LAW PORTAL</div>' +
-                  '<div class="card-title">Search Court Opinions for "' + escapeHTML(topicQuery) + '"</div>' +
-                  '<div class="card-text">Browse millions of federal and state appellate opinions via Free Law Project / CourtListener.</div>' +
-                  '<a href="' + clSearchUrl + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Open CourtListener Case Search ↗</a>' +
-                '</div>'
-              );
-            }
-            return;
-          }
+                 if (!cases || cases.length === 0) {
+         if (currentFilter === 'caselaw') {
+           const clSearchUrl = ['https:', '', '://courtlistener.com', ''].join('/') + '?q=' + encodeURIComponent(topicQuery) + '&type=o';
+           const scholarUrl = ['https:', '', '://google.com', 'scholar'].join('/') + '?as_sdt=2006&q=' + encodeURIComponent(topicQuery);
+           resultsDiv.insertAdjacentHTML(
+             'beforeend',
+             '<div class="statute-card" onclick="window.open(\'' + clSearchUrl + '\', \'_blank\')">' +
+               '<div class="card-meta">CASE LAW & JUDICIAL OPINIONS • ' + escapeHTML(activeState.toUpperCase()) + ' & FEDERAL</div>' +
+               '<div class="card-title">Search Court Rulings & Appellate Opinions for "' + escapeHTML(topicQuery) + '"</div>' +
+               '<div class="card-text">Search millions of federal and state judicial decisions via Free Law Project (CourtListener) and Google Scholar Case Law.</div>' +
+               '<a href="' + clSearchUrl + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Search CourtListener Opinions ↗</a>' +
+               '<a href="' + scholarUrl + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Search Google Scholar Case Law ↗</a>' +
+             '</div>'
+           );
+         }
+         return;
+       }
+
 
           const caseSubHtml = cases.map(function(c) {
             const caseName = c.caseName || c.caseNameFull || 'Court Opinion';
