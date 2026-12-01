@@ -177,36 +177,73 @@ async function fetchNycLocalLaws(query, callback) {
 }
 
   // 8. Statutory Fine, Points & Penalty Lookup Helper
+// 8. Expanded Statutory Fine, Points, Surcharges & Penalty Lookup Helper
 function getStatutoryPenalty(codeOrSec) {
   const s = String(codeOrSec || '').toUpperCase().replace(/\s+/g, ' ');
 
-  // NY Vehicle & Traffic Law (VTL / VAT) Fines & Points (Excludes NY State Surcharges)
-  if (/1180\(B\)|1180\(D\)/.test(s)) return 'Fine: $45–$150 (1–10 mph over), $90–$300 (11–30 mph over), $180–$600 (31+ mph over) • 3–11 DMV Points';
-  if (/1180\(C\)/.test(s)) return 'School Zone Speeding: Fine $90–$300 (1–10 mph), $180–$600 (11–30 mph), $360–$1,200 (31+ mph) • 3–11 Points';
-  if (/1180\(F\)/.test(s)) return 'Work Zone Speeding: Mandatory Minimum Fine $90–$1,200 (Doubled) • Suspension on 2nd Conviction';
-  if (/1180\(A\)|1180\(E\)|1180/.test(s)) return 'Fine: $45–$150 (1st offense) • Up to 15 days jail • 3 DMV Points';
-  if (/1110\(A\)/.test(s)) return 'Disobeying Traffic Device: Fine $0–$150 (1st offense) • 2 DMV Points';
-  if (/1111/.test(s)) return 'Red Light Violation: Fine $0–$150 (1st offense; $225–$450 in NYC) • 3 DMV Points';
-  if (/1172/.test(s)) return 'Stop Sign Violation: Fine $0–$150 (1st offense) • 3 DMV Points';
-  if (/1144-A/.test(s)) return 'Move Over Law: Fine $275–$400 (1st offense) • 3 DMV Points';
-  if (/1192\(1\)/.test(s)) return 'DWAI (Alcohol): Fine $300–$500 • Up to 15 days jail • 90-day License Suspension';
-  if (/1192\(2\)|1192\(3\)/.test(s)) return 'DWI (Misdemeanor): Fine $500–$1,000 • Up to 1 year jail • Min. 6-month Revocation';
+  // ==========================================
+  // NEW YORK VEHICLE & TRAFFIC LAW (VTL / VAT)
+  // ==========================================
+  // Speeding (VTL § 1180)
+  if (/1180\(B\)|1180\(D\)/.test(s)) return 'Fine: $45–$150 (1–10 mph over), $90–$300 (11–30 mph over), $180–$600 (31+ mph over) + $88/$93 NY Surcharge • 3–11 DMV Points';
+  if (/1180\(C\)/.test(s)) return 'School Zone Speeding: Fine $90–$300 (1–10 mph), $180–$600 (11–30 mph), $360–$1,200 (31+ mph) + Surcharge • 3–11 DMV Points';
+  if (/1180\(F\)/.test(s)) return 'Work Zone Speeding: Mandatory Min. Fine $90–$1,200 (Doubled) + Surcharge • License Suspension on 2nd Conviction';
+  if (/1180\(A\)|1180\(E\)|1180/.test(s)) return 'Fine: $45–$150 (1st offense) + $88/$93 NY Surcharge • Up to 15 days jail • 3 DMV Points';
+  if (/1181/.test(s)) return 'Impeding Traffic: Fine $0–$150 (1st offense) + $88/$93 NY Surcharge • 3 DMV Points';
 
-  // NY Penal Law General Classification Caps (NY PL §§ 70.00–80.05)
-  if (/CLASS A MISDEMEANOR/.test(s)) return 'NY Class A Misdemeanor: Fine up to $1,000 • Up to 364 days jail';
-  if (/CLASS B MISDEMEANOR/.test(s)) return 'NY Class B Misdemeanor: Fine up to $500 • Up to 3 months jail';
-  if (/VIOLATION/.test(s)) return 'NY Violation: Fine up to $250 • Up to 15 days jail';
-  if (/CLASS D FELONY/.test(s)) return 'NY Class D Felony: Fine up to $5,000 (or double gain) • Up to 7 years prison';
-  if (/CLASS B FELONY/.test(s)) return 'NY Class B Felony: Fine up to $5,000 (or double gain) • Up to 25 years prison';
+  // Signals, Stop Signs, Right-of-Way & Move Over
+  if (/1110\(A\)/.test(s)) return 'Disobeying Traffic Device: Fine $0–$150 (1st offense) + $88/$93 Surcharge • 2 DMV Points';
+  if (/1111/.test(s)) return 'Red Light Violation: Fine $0–$150 (1st offense; $225–$450 in NYC) + $88/$93 Surcharge • 3 DMV Points';
+  if (/1113/.test(s)) return 'Flashing Signal Violation: Fine $0–$150 (1st offense) + $88/$93 Surcharge • 3 DMV Points';
+  if (/1172/.test(s)) return 'Stop Sign Violation: Fine $0–$150 (1st offense) + $88/$93 Surcharge • 3 DMV Points';
+  if (/1140|1141|1142/.test(s)) return 'Failure to Yield Right-of-Way: Fine $0–$150 (1st offense) + $88/$93 Surcharge • 3 DMV Points';
+  if (/1144-A/.test(s)) return 'Move Over Law: Fine $275–$400 (1st offense) + $88/$93 Surcharge • 3 DMV Points';
+  if (/1174/.test(s)) return 'Passing Stopped School Bus: Fine $250–$400 (1st offense), $600–$750 (2nd), $750–$1,000 (3rd) • 5 DMV Points';
 
-  // Federal DOT / FMCSA Civil Penalties (49 CFR Part 386 Appendix B)
-  if (/392\.80|392\.82/.test(s)) return 'FMCSA Civil Penalty: Up to $4,562 (Driver) / Up to $18,248 (Carrier) • Serious Traffic Violation';
-  if (/395\.3|395\.8/.test(s)) return 'FMCSA HOS / ELD Penalty: Up to $18,248 per violation • Out-of-Service Order';
-  if (/382\.201|382\.211|392\.5/.test(s)) return 'FMCSA Drug/Alcohol Penalty: Up to $18,248 • Immediate Out-of-Service & Clearinghouse Entry';
-  if (/393\.40|393\.42|393\.45|393\.47|393\.55|393\.75/.test(s)) return 'FMCSA Equipment Penalty: Up to $18,248 per violation • Roadside Out-of-Service if defective';
+  // Cell Phone, Seatbelts, Reckless Driving, Licensing & Insurance
+  if (/1225-C|1225-D/.test(s)) return 'Cell Phone / Texting: Fine $50–$200 (1st), up to $250 (2nd), up to $450 (3rd) + Surcharge • 5 DMV Points';
+  if (/1229-C/.test(s)) return 'Seatbelt / Child Restraint: Fine up to $50 (adult) or $25–$100 (child under 16) + Surcharge • 3 DMV Points (child)';
+  if (/1212/.test(s)) return 'Reckless Driving (Unclassified Misdemeanor): Fine $100–$300 (1st) + Surcharge • Up to 30 days jail • 5 DMV Points';
+  if (/509/.test(s)) return 'Unlicensed Operator: Fine $75–$300 (or $200–$500 if expired 60+ days) + Surcharge • Up to 15 days jail';
+  if (/511\(1\)/.test(s)) return 'Aggravated Unlicensed Operation 3rd (Misdemeanor): Fine $200–$500 + Surcharge • Up to 30 days jail';
+  if (/511\(2\)/.test(s)) return 'Aggravated Unlicensed Operation 2nd (Misdemeanor): Mandatory Fine $500–$1,000 • Up to 180 days jail/probation';
+  if (/511\(3\)/.test(s)) return 'Aggravated Unlicensed Operation 1st (Class E Felony): Fine $500–$5,000 • Up to 4 years prison';
+  if (/319/.test(s)) return 'Operating Without Insurance: Fine $150–$1,500 + Surcharge • Up to 15 days jail • Mandatory 1-Year Revocation';
+  if (/600\(1\)/.test(s)) return 'Leaving Scene of Property Damage Accident: Fine up to $250 + Surcharge • Up to 15 days jail • 3 DMV Points';
+  if (/600\(2\)/.test(s)) return 'Leaving Scene of Personal Injury Accident (Misdemeanor/Felony): Fine $500–$5,000 • Up to 1–7 years incarceration';
+
+  // DWI / DWAI (VTL § 1192)
+  if (/1192\(1\)/.test(s)) return 'DWAI (Alcohol Violation): Fine $300–$500 + $260 Surcharge • Up to 15 days jail • 90-Day Suspension';
+  if (/1192\(2-A\)/.test(s)) return 'Aggravated DWI (0.18%+ BAC Misdemeanor): Fine $1,000–$2,500 + $400 Surcharge • Up to 1 year jail • Min. 1-Year Revocation';
+  if (/1192\(2\)|1192\(3\)|1192\(4\)/.test(s)) return 'DWI / DWAI-Drugs (Misdemeanor): Fine $500–$1,000 + $400 Surcharge • Up to 1 year jail • Min. 6-Month Revocation';
+
+  // ==========================================
+  // NEW YORK PENAL LAW (PL §§ 70.00–80.05)
+  // ==========================================
+  if (/CLASS A-I FELONY|CLASS A-II FELONY|CLASS A FELONY/.test(s)) return 'NY Class A Felony: Fine up to $100,000 (drug) or $5,000 • 15–25 years to Life imprisonment';
+  if (/CLASS B FELONY|120\.10|160\.15|140\.30/.test(s)) return 'NY Class B Felony: Fine up to $5,000 (or double gain) • Up to 25 years prison (Violent: min. 5 years)';
+  if (/CLASS C FELONY|140\.25|160\.10/.test(s)) return 'NY Class C Felony: Fine up to $5,000 (or double gain) • Up to 15 years prison (Violent: min. 3.5 years)';
+  if (/CLASS D FELONY|120\.05|155\.35|140\.20/.test(s)) return 'NY Class D Felony: Fine up to $5,000 (or double gain) • Up to 7 years prison';
+  if (/CLASS E FELONY|155\.30|265\.01-B/.test(s)) return 'NY Class E Felony: Fine up to $5,000 (or double gain) • Up to 4 years prison';
+  if (/CLASS A MISDEMEANOR|120\.00|155\.25|140\.15|240\.30|265\.01/.test(s)) return 'NY Class A Misdemeanor: Fine up to $1,000 (or double gain) + $200/$205 Surcharge • Up to 364 days jail';
+  if (/CLASS B MISDEMEANOR|120\.45|140\.10/.test(s)) return 'NY Class B Misdemeanor: Fine up to $500 + $200/$205 Surcharge • Up to 3 months jail';
+  if (/VIOLATION|240\.26|140\.05/.test(s)) return 'NY Violation (Non-Criminal): Fine up to $250 + $120/$125 Surcharge • Up to 15 days jail';
+
+  // ==========================================
+  // FEDERAL DOT / FMCSA / PHMSA (49 CFR)
+  // ==========================================
+  if (/392\.80|392\.82/.test(s)) return 'FMCSA Civil Penalty: Up to $4,562 (Driver) / Up to $18,248 (Carrier) • Serious Traffic Violation (CDL Disqualification)';
+  if (/395\.1|395\.3|395\.8/.test(s)) return 'FMCSA HOS / ELD Penalty: Up to $18,248 per violation • Immediate 10-Hour / 34-Hour Out-of-Service Order';
+  if (/382\.201|382\.211|382\.305|392\.5/.test(s)) return 'FMCSA Drug/Alcohol Penalty: Up to $18,248 • Immediate Out-of-Service & FMCSA Clearinghouse Violation';
+  if (/383\.23|383\.51|383\.91|383\.93/.test(s)) return 'FMCSA CDL Violation: Up to $6,844 (Driver) / Up to $18,248 (Employer) • 60-Day to Lifetime CDL Disqualification';
+  if (/393\.40|393\.42|393\.45|393\.47|393\.55|393\.75|393\.11|393\.95/.test(s)) return 'FMCSA Equipment Penalty: Up to $18,248 per violation • Roadside Out-of-Service Order if critical defect';
+  if (/393\.100|393\.102|393\.110/.test(s)) return 'FMCSA Cargo Securement Penalty: Up to $18,248 per violation • Immediate Roadside Out-of-Service Order';
+  if (/396\.3|396\.9|396\.11|396\.13|396\.17/.test(s)) return 'FMCSA Inspection/Maintenance Penalty: Up to $14,960 (recordkeeping) / Up to $18,248 (safety) • Out-of-Service';
+  if (/172\.200|172\.504|177\.817/.test(s)) return 'PHMSA Hazmat Civil Penalty: Up to $99,756 per day/violation (up to $232,762 if death/serious injury)';
 
   return '';
 }
+
 
 
   return null;
