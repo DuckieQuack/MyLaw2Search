@@ -355,18 +355,21 @@
       // 4. Built-in Expandable Statute Cards
       if (matches.length > 0) {
         html += matches.map(function(s) {
-                           const subsHtml = s.substatutes.map(function(sub) {
+            const subsHtml = s.substatutes.map(function(sub) {
             const penaltyText = sub.fine || (typeof getStatutoryPenalty === 'function' ? getStatutoryPenalty(sub.sec + ' ' + sub.name) : '');
             const penaltyHtml = penaltyText
               ? '<div style="display:inline-block; background:#fef7e0; color:#b06000; border:1px solid #f9ab00; border-radius:6px; padding:3px 8px; font-size:12px; font-weight:bold; margin:4px 0 6px 0;">💰 ' + escapeHTML(penaltyText) + '</div><br>'
               : '';
 
+            const safeCitation = escapeHTML(sub.sec + ' — ' + sub.name).replace(/'/g, "\\'");
             return '<div class="sub-item">' +
               '<div style="font-weight:bold; color:#1a73e8; font-size:14px;">' + escapeHTML(sub.sec) + ' — ' + escapeHTML(sub.name) + '</div>' +
               '<div style="font-size:13px; color:#3c4043; margin:4px 0 6px 0;">' + escapeHTML(sub.desc) + '</div>' +
               penaltyHtml +
               '<a href="' + escapeHTML(sub.url) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Read Official Section Text ↗</a>' +
+              '<button type="button" onclick="event.stopPropagation(); copyCitationText(this, \'' + safeCitation + '\')" style="margin-left:12px; background:#f1f3f4; color:#3c4043; border:1px solid #dadce0; border-radius:6px; padding:2px 8px; font-size:12px; cursor:pointer;">📋 Copy Citation</button>' +
             '</div>';
+
           }).join('');
 
           return '<div class="statute-card" onclick="toggleSubstatutes(\'' + s.id + '\')">' +
