@@ -176,6 +176,38 @@ async function fetchNycLocalLaws(query, callback) {
   }
 }
 
+  // 8. Statutory Fine, Points & Penalty Lookup Helper
+function getStatutoryPenalty(codeOrSec) {
+  const s = String(codeOrSec || '').toUpperCase().replace(/\s+/g, ' ');
+
+  // NY Vehicle & Traffic Law (VTL / VAT) Fines & Points (Excludes NY State Surcharges)
+  if (/1180\(B\)|1180\(D\)/.test(s)) return 'Fine: $45–$150 (1–10 mph over), $90–$300 (11–30 mph over), $180–$600 (31+ mph over) • 3–11 DMV Points';
+  if (/1180\(C\)/.test(s)) return 'School Zone Speeding: Fine $90–$300 (1–10 mph), $180–$600 (11–30 mph), $360–$1,200 (31+ mph) • 3–11 Points';
+  if (/1180\(F\)/.test(s)) return 'Work Zone Speeding: Mandatory Minimum Fine $90–$1,200 (Doubled) • Suspension on 2nd Conviction';
+  if (/1180\(A\)|1180\(E\)|1180/.test(s)) return 'Fine: $45–$150 (1st offense) • Up to 15 days jail • 3 DMV Points';
+  if (/1110\(A\)/.test(s)) return 'Disobeying Traffic Device: Fine $0–$150 (1st offense) • 2 DMV Points';
+  if (/1111/.test(s)) return 'Red Light Violation: Fine $0–$150 (1st offense; $225–$450 in NYC) • 3 DMV Points';
+  if (/1172/.test(s)) return 'Stop Sign Violation: Fine $0–$150 (1st offense) • 3 DMV Points';
+  if (/1144-A/.test(s)) return 'Move Over Law: Fine $275–$400 (1st offense) • 3 DMV Points';
+  if (/1192\(1\)/.test(s)) return 'DWAI (Alcohol): Fine $300–$500 • Up to 15 days jail • 90-day License Suspension';
+  if (/1192\(2\)|1192\(3\)/.test(s)) return 'DWI (Misdemeanor): Fine $500–$1,000 • Up to 1 year jail • Min. 6-month Revocation';
+
+  // NY Penal Law General Classification Caps (NY PL §§ 70.00–80.05)
+  if (/CLASS A MISDEMEANOR/.test(s)) return 'NY Class A Misdemeanor: Fine up to $1,000 • Up to 364 days jail';
+  if (/CLASS B MISDEMEANOR/.test(s)) return 'NY Class B Misdemeanor: Fine up to $500 • Up to 3 months jail';
+  if (/VIOLATION/.test(s)) return 'NY Violation: Fine up to $250 • Up to 15 days jail';
+  if (/CLASS D FELONY/.test(s)) return 'NY Class D Felony: Fine up to $5,000 (or double gain) • Up to 7 years prison';
+  if (/CLASS B FELONY/.test(s)) return 'NY Class B Felony: Fine up to $5,000 (or double gain) • Up to 25 years prison';
+
+  // Federal DOT / FMCSA Civil Penalties (49 CFR Part 386 Appendix B)
+  if (/392\.80|392\.82/.test(s)) return 'FMCSA Civil Penalty: Up to $4,562 (Driver) / Up to $18,248 (Carrier) • Serious Traffic Violation';
+  if (/395\.3|395\.8/.test(s)) return 'FMCSA HOS / ELD Penalty: Up to $18,248 per violation • Out-of-Service Order';
+  if (/382\.201|382\.211|392\.5/.test(s)) return 'FMCSA Drug/Alcohol Penalty: Up to $18,248 • Immediate Out-of-Service & Clearinghouse Entry';
+  if (/393\.40|393\.42|393\.45|393\.47|393\.55|393\.75/.test(s)) return 'FMCSA Equipment Penalty: Up to $18,248 per violation • Roadside Out-of-Service if defective';
+
+  return '';
+}
+
 
   return null;
 }
