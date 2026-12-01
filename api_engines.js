@@ -242,7 +242,7 @@ function getStatutoryPenalty(codeOrSec) {
   if (/172\.200|172\.504|177\.817/.test(s)) return 'PHMSA Hazmat Civil Penalty: Up to $99,756 per day/violation (up to $232,762 if death/serious injury)';
 
  // 9. Live Case Law & Court Opinions API (CourtListener v4 Search)
-const COURTLISTENER_TOKEN = 'YOUR_FREE_COURTLISTENER_TOKEN'; // Optional free token at ://courtlistener.com
+const COURTLISTENER_TOKEN = 'dca83942b7a367efef8c5bdd45e1970cfc593ed8'; // Optional free token at ://courtlistener.com
 
 async function fetchCourtListenerOpinions(query, stateName, callback) {
   if (!COURTLISTENER_TOKEN || COURTLISTENER_TOKEN === 'dca83942b7a367efef8c5bdd45e1970cfc593ed8') {
