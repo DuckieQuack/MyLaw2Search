@@ -242,7 +242,7 @@
       );
     }
 
-    function runSearch() {
+        function runSearch() {
       const rawQuery = document.getElementById('searchInput').value.trim();
       const resultsDiv = document.getElementById('results');
       if (!rawQuery) return;
@@ -259,7 +259,7 @@
         if (statusEl) statusEl.innerHTML = '<strong>Searching State:</strong> ' + escapeHTML(activeState);
       }
 
-            const normalizedQuery = topicQuery.toLowerCase().replace(/-/g, '');
+      const normalizedQuery = topicQuery.toLowerCase().replace(/-/g, '');
       const words = normalizedQuery.split(/\s+/).filter(function(w) { return w.length > 2; }).map(function(w) {
         return w.endsWith('s') && w.length > 3 ? w.slice(0, -1) : w;
       });
@@ -270,14 +270,53 @@
       const matches = STATUTE_TREE.filter(function(s) {
         if (currentFilter !== 'all' && s.category !== currentFilter) return false;
         if ((s.category === 'state' || s.category === 'local') && activeState !== 'New York') return false;
-      const haystack = (s.code + ' ' + s.title + ' ' + s.keywords + ' ' + s.summary).toLowerCase().replace(/-/g, '');
-
+        const haystack = (s.code + ' ' + s.title + ' ' + s.keywords + ' ' + s.summary).toLowerCase().replace(/-/g, '');
         return words.some(function(w) { return haystack.includes(w); });
       });
 
       let html = '';
 
-            if (currentFilter === 'all' || currentFilter === 'local') {
+      // 1. Direct Citation Match Card (49 CFR, VTL, PL, CPL, USC)
+      if (typeof parseDirectCitation === 'function') {
+        const directHit = parseDirectCitation(rawQuery);
+        if (directHit) {
+          html +=
+            '<div class="statute-card" style="border: 2px solid #1a73e8; background: #f8fbff;" onclick="window.open(\'' + directHit.url + '\', \'_blank\')">' +
+              '<div class="card-meta">' + escapeHTML(directHit.badge) + '</div>' +
+              '<div class="card-title">' + escapeHTML(directHit.title) + '</div>' +
+              '<div class="card-text">' + escapeHTML(directHit.desc) + '</div>' +
+              '<a href="' + directHit.url + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">' + escapeHTML(directHit.linkText) + '</a>' +
+            '</div>';
+        }
+      }
+
+      // 2. State Statutory Repositories Card (Works for ALL 50 States)
+      if (currentFilter === 'all' || currentFilter === 'state') {
+        const cornellStateUrl = ['https:', '', 'www.law.cornell.edu', 'states', stateSlug].join('/');
+        const nySenateUrl = ['https:', '', 'www.nysenate.gov', 'legislation', 'laws', 'CONSOLIDATED'].join('/');
+        const stateCardId = 'state-portal-' + stateHyphen;
+
+        html +=
+          '<div class="statute-card" onclick="toggleSubstatutes(\'' + stateCardId + '\')">' +
+            '<div class="card-meta">' + escapeHTML(activeState.toUpperCase()) + ' STATUTES & CODES • AUTO-DETECTED JURISDICTION</div>' +
+            '<div class="card-title">' + escapeHTML(activeState) + ' Statutory Repositories for "' + escapeHTML(topicQuery) + '"</div>' +
+            '<div class="card-text">Official codified statutes, penal codes, and vehicle regulations for ' + escapeHTML(activeState) + '.</div>' +
+            '<div id="arrow-' + stateCardId + '" style="font-size:13px; font-weight:bold; color:#1a73e8;">▲ Hide Sub-Portals</div>' +
+            '<div id="sub-' + stateCardId + '" class="substatute-list open" data-count="2">' +
+              '<div class="sub-item">' +
+                '<div style="font-weight:bold; color:#1a73e8; font-size:14px;">Cornell LII — ' + escapeHTML(activeState) + ' Annotated Statutes (.edu)</div>' +
+                '<div style="font-size:13px; color:#3c4043; margin:4px 0 6px 0;">Browse full state statutory titles, penal codes, and court rules for ' + escapeHTML(activeState) + '.</div>' +
+                '<a href="' + cornellStateUrl + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Open ' + escapeHTML(activeState) + ' Code Index ↗</a>' +
+              '</div>' +
+              (activeState === 'New York'
+                ? '<div class="sub-item"><div style="font-weight:bold; color:#1a73e8; font-size:14px;">New York State Senate Open Legislation (.gov)</div><div style="font-size:13px; color:#3c4043; margin:4px 0 6px 0;">Official consolidated NY Penal Law, VTL, CPL, and municipal laws.</div><a href="' + nySenateUrl + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Browse NY Consolidated Laws ↗</a></div>'
+                : '') +
+            '</div>' +
+          '</div>';
+      }
+
+                // 3. Local & Municipal Portals Card
+      if (currentFilter === 'all' || currentFilter === 'local') {
         const activeCityLabel = userCity ? (userCity + ', ' + activeState) : (activeState === 'New York' ? 'Binghamton / New York Municipalities' : activeState + ' Municipalities');
         const ecodeSearchUrl = ['https:', '', 'ecode360.com'].join('/');
         const binghamtonCodeUrl = ['https:', '', 'ecode360.com', 'BI0617'].join('/');
@@ -294,9 +333,9 @@
             '<div id="arrow-' + localCardId + '" style="font-size:13px; font-weight:bold; color:#1a73e8;">▲ Hide Municipal Portals</div>' +
             '<div id="sub-' + localCardId + '" class="substatute-list open" data-count="4">' +
               '<div class="sub-item">' +
-                '<div style="font-weight:bold; color:#1a73e8; font-size:14px;">eCode360 Municipal Code Search (NY & Northeast Cities/Towns)</div>' +
-                '<div style="font-size:13px; color:#3c4043; margin:4px 0 6px 0;">Search local ordinances across thousands of New York & U.S. municipalities for "' + escapeHTML(topicQuery) + '".</div>' +
-                '<a href="' + ecodeSearchUrl + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Search eCode360 for "' + escapeHTML(topicQuery) + '" ↗</a>' +
+                '<div style="font-weight:bold; color:#1a73e8; font-size:14px;">eCode360 Municipal Code Directory (NY & Northeast Cities/Towns)</div>' +
+                '<div style="font-size:13px; color:#3c4043; margin:4px 0 6px 0;">Browse local ordinances across thousands of New York & U.S. municipalities.</div>' +
+                '<a href="' + ecodeSearchUrl + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Open eCode360 Directory ↗</a>' +
               '</div>' +
               (activeState === 'New York'
                 ? '<div class="sub-item"><div style="font-weight:bold; color:#1a73e8; font-size:14px;">City of Binghamton & Broome County Official Codes (eCode360)</div><div style="font-size:13px; color:#3c4043; margin:4px 0 6px 0;">Direct access to City of Binghamton Charter/Code and Broome County Charter/Administrative Code.</div><a href="' + binghamtonCodeUrl + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">City of Binghamton Code ↗</a><a href="' + broomeCountyUrl + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Broome County Code ↗</a></div>' +
@@ -311,7 +350,7 @@
           '</div>';
       }
 
-
+      // 4. Built-in Expandable Statute Cards
       if (matches.length > 0) {
         html += matches.map(function(s) {
           const subsHtml = s.substatutes.map(function(sub) {
@@ -332,14 +371,15 @@
         }).join('');
       }
 
-            resultsDiv.innerHTML = html;
+      resultsDiv.innerHTML = html;
+
+                // 5A. Live NY Open Legislation API (When State is New York)
       if (activeState === 'New York' && (currentFilter === 'all' || currentFilter === 'state')) {
         resultsDiv.insertAdjacentHTML('beforeend', '<div id="nyApiLoading" style="color:#5f6368; font-size:13px; padding:6px 0;">Searching live NY Senate Consolidated Laws (50,000+ sections)...</div>');
         const apiTerm = /\bebikes?\b|\be-bikes?\b/i.test(topicQuery) ? 'bicycle with electric assist' : topicQuery;
         fetchNySenateLaws(apiTerm, function(items) {
           const loader = document.getElementById('nyApiLoading');
           if (loader) loader.remove();
-
           if (!items || items.length === 0) return;
 
           const subItemsHtml = items.map(function(entry) {
@@ -366,132 +406,16 @@
               '<div id="sub-ny-live-api" class="substatute-list open" data-count="' + items.length + '">' + subItemsHtml + '</div>' +
             '</div>';
 
-                    resultsDiv.insertAdjacentHTML('beforeend', apiCardHtml);
+          resultsDiv.insertAdjacentHTML('beforeend', apiCardHtml);
         });
       }
 
-      if (currentFilter === 'all' || currentFilter === 'dot' || currentFilter === 'federal') {
-        resultsDiv.insertAdjacentHTML(
-          'beforeend',
-          '<div id="fedApiLoading" style="color:#5f6368; font-size:13px; padding:6px 0;">Searching live Federal & DOT/FMCSA regulations (eCFR)...</div>'
-        );
-
-        fetchFederalEcfr(topicQuery, currentFilter, function(fedItems) {
-          const fedLoader = document.getElementById('fedApiLoading');
-          if (fedLoader) fedLoader.remove();
-
-                    if (!fedItems || fedItems.length === 0) {
-            const directEcfrSearch = currentFilter === 'dot'
-              ? 'https://ecfr.gov' + encodeURIComponent(topicQuery) + '&search%5Bhierarchy%5D%5Btitle%5D=49'
-              : 'https://ecfr.gov' + encodeURIComponent(topicQuery);
-            const directFedReg = 'https://federalregister.gov' + encodeURIComponent(topicQuery) + (currentFilter === 'dot' ? '&conditions%5Bagencies%5D%5B%5D=transportation-department' : '');
-
-            const portalHtml =
-              '<div class="statute-card" onclick="window.open(\'' + directEcfrSearch + '\', \'_blank\')">' +
-                '<div class="card-meta">' + (currentFilter === 'dot' ? 'DOT / FMCSA • 49 CFR OFFICIAL PORTAL' : 'FEDERAL CFR & REGISTER PORTAL') + '</div>' +
-                '<div class="card-title">Search Official Federal Regulations for "' + escapeHTML(topicQuery) + '"</div>' +
-                '<div class="card-text">Open live Title 49 CFR (FMCSA / NHTSA / FRA) and Federal Register rules matching your query.</div>' +
-                '<a href="' + directEcfrSearch + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Search eCFR (49 CFR) ↗</a>' +
-                '<a href="' + directFedReg + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Search Federal Register ↗</a>' +
-              '</div>';
-
-            resultsDiv.insertAdjacentHTML('beforeend', portalHtml);
-            return;
-          }
-
-
-                    const fedSubHtml = fedItems.map(function(item) {
-            const titleNum = (item.hierarchy_headings && item.hierarchy_headings.title) ? item.hierarchy_headings.title : 'Federal CFR';
-            const rawHeading = (item.headings && item.headings.section) || (item.hierarchy && item.hierarchy.section) || 'Federal Regulation';
-            const secHeading = rawHeading.replace(/<[^>]*>/g, '');
-            const snippet = (item.full_text_excerpt || '').replace(/<[^>]*>/g, '');
-            const tCode = item.hierarchy && item.hierarchy.title ? item.hierarchy.title : '';
-            const sCode = item.hierarchy && item.hierarchy.section ? item.hierarchy.section : '';
-            const ecfrUrl = (tCode && sCode)
-              ? ['https:', '', 'www.ecfr.gov', 'current', 'title-' + encodeURIComponent(tCode), 'section-' + encodeURIComponent(sCode)].join('/')
-              : ['https:', '', 'www.ecfr.gov', 'search'].join('/') + '?search%5Bquery%5D=' + encodeURIComponent(topicQuery);
-
-            return '<div class="sub-item">' +
-              '<div style="font-weight:bold; color:#1a73e8; font-size:14px;">' + escapeHTML(secHeading) + ' (' + escapeHTML(titleNum) + ')</div>' +
-              '<div style="font-size:12px; color:#5f6368; margin:3px 0 6px 0;">' + escapeHTML(snippet.slice(0, 180)) + '...</div>' +
-              '<a href="' + ecfrUrl + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Read Official eCFR Section ↗</a>' +
-            '</div>';
-          }).join('');
-
-
-          const fedLabel = currentFilter === 'dot' ? 'DOT / FMCSA (49 CFR)' : 'FEDERAL CODE & REGULATIONS (eCFR)';
-          const fedCardHtml =
-            '<div class="statute-card" onclick="toggleSubstatutes(\'fed-live-api\')">' +
-              '<div class="card-meta">LIVE ' + fedLabel + ' • ' + fedItems.length + ' MATCHING SECTIONS</div>' +
-              '<div class="card-title">Live Federal Regulations Matching "' + escapeHTML(topicQuery) + '"</div>' +
-              '<div class="card-text">Pulled directly from the official Electronic Code of Federal Regulations (eCFR).</div>' +
-              '<div id="arrow-fed-live-api" style="font-size:13px; font-weight:bold; color:#1a73e8;">▲ Hide Substatutes (' + fedItems.length + ')</div>' +
-              '<div id="sub-fed-live-api" class="substatute-list open" data-count="' + fedItems.length + '">' + fedSubHtml + '</div>' +
-            '</div>';
-                // Trigger Live NY Municipal Laws & NYC Local Laws when Local or All filter is active
-      if (activeState === 'New York' && (currentFilter === 'all' || currentFilter === 'local')) {
-        fetchNyMunicipalLaws(topicQuery, function(muniItems) {
-          if (!muniItems || muniItems.length === 0) return;
-
-          const muniSubHtml = muniItems.map(function(entry) {
-            const doc = entry.result || entry;
-            const lawId = doc.lawId || '';
-            const lawName = doc.lawName || lawId || 'NY Municipal Law';
-            const locationId = doc.locationId || '';
-            const docTitle = doc.title || ('Section ' + locationId);
-            const secUrl = ['https:', '', 'www.nysenate.gov', 'legislation', 'laws', lawId, locationId].join('/');
-
-            return '<div class="sub-item">' +
-              '<div style="font-weight:bold; color:#1a73e8; font-size:14px;">' + escapeHTML(lawName) + ' § ' + escapeHTML(locationId) + ' — ' + escapeHTML(docTitle) + '</div>' +
-              '<div style="font-size:12px; color:#5f6368; margin:3px 0 6px 0;">NY State Municipal / Town / Village Law (' + escapeHTML(lawId) + ')</div>' +
-              '<a href="' + secUrl + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Read Official Section on NYSenate.gov ↗</a>' +
-            '</div>';
-          }).join('');
-
-          const muniCardHtml =
-            '<div class="statute-card" onclick="toggleSubstatutes(\'ny-muni-api\')">' +
-              '<div class="card-meta">LIVE NY MUNICIPAL STATUTES API • ' + muniItems.length + ' MATCHING SECTIONS</div>' +
-              '<div class="card-title">Live NY General Municipal, Town & Village Laws for "' + escapeHTML(topicQuery) + '"</div>' +
-              '<div class="card-text">State laws governing local municipal ordinances across New York cities, towns, and villages.</div>' +
-              '<div id="arrow-ny-muni-api" style="font-size:13px; font-weight:bold; color:#1a73e8;">▲ Hide Substatutes (' + muniItems.length + ')</div>' +
-              '<div id="sub-ny-muni-api" class="substatute-list open" data-count="' + muniItems.length + '">' + muniSubHtml + '</div>' +
-            '</div>';
-
-          resultsDiv.insertAdjacentHTML('beforeend', muniCardHtml);
-        });
-
-        fetchNycLocalLaws(topicQuery, function(nycItems) {
-          if (!nycItems || nycItems.length === 0) return;
-
-          const nycSubHtml = nycItems.map(function(row) {
-            const title = row.title || row.intro_number || row.local_law_number || 'NYC Local Law';
-            const llNum = row.local_law_number ? ('Local Law ' + row.local_law_number) : 'NYC Open Data';
-            const summary = row.summary || row.status || 'Official New York City Council / NYC Open Data legislative record.';
-            const nycPortal = ['https:', '', 'data.cityofnewyork.us', 'City-Government', 'NYC-Local-Laws', '2d74-3v3m'].join('/');
-
-            return '<div class="sub-item">' +
-              '<div style="font-weight:bold; color:#1a73e8; font-size:14px;">' + escapeHTML(llNum) + ' — ' + escapeHTML(title) + '</div>' +
-              '<div style="font-size:12px; color:#5f6368; margin:3px 0 6px 0;">' + escapeHTML(String(summary).slice(0, 180)) + '</div>' +
-              '<a href="' + nycPortal + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">View on NYC Open Data ↗</a>' +
-            '</div>';
-          }).join('');
-
-          const nycCardHtml =
-            '<div class="statute-card" onclick="toggleSubstatutes(\'nyc-opendata-api\')">' +
-              '<div class="card-meta">LIVE NYC OPEN DATA API • ' + nycItems.length + ' MATCHING LOCAL LAWS</div>' +
-              '<div class="card-title">Live New York City Local Laws Matching "' + escapeHTML(topicQuery) + '"</div>' +
-              '<div class="card-text">Pulled directly from the official NYC Open Data legislative endpoint.</div>' +
-              '<div id="arrow-nyc-opendata-api" style="font-size:13px; font-weight:bold; color:#1a73e8;">▲ Hide Substatutes (' + nycItems.length + ')</div>' +
-              '<div id="sub-nyc-opendata-api" class="substatute-list open" data-count="' + nycItems.length + '">' + nycSubHtml + '</div>' +
-            '</div>';
-
-          resultsDiv.insertAdjacentHTML('beforeend', nycCardHtml);
-        });
-      }
-
-      // Trigger Live Open States API when searching any state outside New York
-      if (activeState !== 'New York' && (currentFilter === 'all' || currentFilter === 'state')) {
+      // 5B. Live 50-State Open States API (When State is Outside New York)
+      if (activeState !== 'New York' && (currentFilter === 'all' || currentFilter === 'state') && typeof fetchOpenStatesBills === 'function') {
+        resultsDiv.insertAdjacentHTML('beforeend', '<div id="osApiLoading" style="color:#5f6368; font-size:13px; padding:6px 0;">Searching live ' + escapeHTML(activeState) + ' legislation via Open States API...</div>');
         fetchOpenStatesBills(activeState, topicQuery, function(bills) {
+          const osLoader = document.getElementById('osApiLoading');
+          if (osLoader) osLoader.remove();
           if (!bills || bills.length === 0) return;
 
           const osSubHtml = bills.map(function(bill) {
@@ -520,11 +444,67 @@
         });
       }
 
+      // 6. Live Federal & DOT/FMCSA eCFR API
+      if (currentFilter === 'all' || currentFilter === 'dot' || currentFilter === 'federal') {
+        resultsDiv.insertAdjacentHTML('beforeend', '<div id="fedApiLoading" style="color:#5f6368; font-size:13px; padding:6px 0;">Searching live Federal & DOT/FMCSA regulations (eCFR)...</div>');
+        fetchFederalEcfr(topicQuery, currentFilter, function(fedItems) {
+          const fedLoader = document.getElementById('fedApiLoading');
+          if (fedLoader) fedLoader.remove();
+
+          if (!fedItems || fedItems.length === 0) {
+            const ecfrBase = ['https:', '', 'www.ecfr.gov', 'search'].join('/');
+            const fedRegBase = ['https:', '', 'www.federalregister.gov', 'documents', 'search'].join('/');
+            const directEcfrSearch = currentFilter === 'dot'
+              ? ecfrBase + '?search%5Bquery%5D=' + encodeURIComponent(topicQuery) + '&search%5Bhierarchy%5D%5Btitle%5D=49'
+              : ecfrBase + '?search%5Bquery%5D=' + encodeURIComponent(topicQuery);
+            const directFedReg = fedRegBase + '?conditions%5Bterm%5D=' + encodeURIComponent(topicQuery) + (currentFilter === 'dot' ? '&conditions%5Bagencies%5D%5B%5D=transportation-department' : '');
+
+            const portalHtml =
+              '<div class="statute-card" onclick="window.open(\'' + directEcfrSearch + '\', \'_blank\')">' +
+                '<div class="card-meta">' + (currentFilter === 'dot' ? 'DOT / FMCSA • 49 CFR OFFICIAL PORTAL' : 'FEDERAL CFR & REGISTER PORTAL') + '</div>' +
+                '<div class="card-title">Search Official Federal Regulations for "' + escapeHTML(topicQuery) + '"</div>' +
+                '<div class="card-text">Open live Title 49 CFR (FMCSA / NHTSA / FRA) and Federal Register rules matching your query.</div>' +
+                '<a href="' + directEcfrSearch + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Search eCFR (49 CFR) ↗</a>' +
+                '<a href="' + directFedReg + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Search Federal Register ↗</a>' +
+              '</div>';
+
+            resultsDiv.insertAdjacentHTML('beforeend', portalHtml);
+            return;
+          }
+
+          const fedSubHtml = fedItems.map(function(item) {
+            const titleNum = (item.hierarchy_headings && item.hierarchy_headings.title) ? item.hierarchy_headings.title : 'Federal CFR';
+            const rawHeading = (item.headings && item.headings.section) || (item.hierarchy && item.hierarchy.section) || 'Federal Regulation';
+            const secHeading = rawHeading.replace(/<[^>]*>/g, '');
+            const snippet = (item.full_text_excerpt || '').replace(/<[^>]*>/g, '');
+            const tCode = item.hierarchy && item.hierarchy.title ? item.hierarchy.title : '';
+            const sCode = item.hierarchy && item.hierarchy.section ? item.hierarchy.section : '';
+            const ecfrUrl = (tCode && sCode)
+              ? ['https:', '', 'www.ecfr.gov', 'current', 'title-' + encodeURIComponent(tCode), 'section-' + encodeURIComponent(sCode)].join('/')
+              : ['https:', '', 'www.ecfr.gov', 'search'].join('/') + '?search%5Bquery%5D=' + encodeURIComponent(topicQuery);
+
+            return '<div class="sub-item">' +
+              '<div style="font-weight:bold; color:#1a73e8; font-size:14px;">' + escapeHTML(secHeading) + ' (' + escapeHTML(titleNum) + ')</div>' +
+              '<div style="font-size:12px; color:#5f6368; margin:3px 0 6px 0;">' + escapeHTML(snippet.slice(0, 180)) + '...</div>' +
+              '<a href="' + ecfrUrl + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Read Official eCFR Section ↗</a>' +
+            '</div>';
+          }).join('');
+
+          const fedLabel = currentFilter === 'dot' ? 'DOT / FMCSA (49 CFR)' : 'FEDERAL CODE & REGULATIONS (eCFR)';
+          const fedCardHtml =
+            '<div class="statute-card" onclick="toggleSubstatutes(\'fed-live-api\')">' +
+              '<div class="card-meta">LIVE ' + fedLabel + ' • ' + fedItems.length + ' MATCHING SECTIONS</div>' +
+              '<div class="card-title">Live Federal Regulations Matching "' + escapeHTML(topicQuery) + '"</div>' +
+              '<div class="card-text">Pulled directly from the official Electronic Code of Federal Regulations (eCFR).</div>' +
+              '<div id="arrow-fed-live-api" style="font-size:13px; font-weight:bold; color:#1a73e8;">▲ Hide Substatutes (' + fedItems.length + ')</div>' +
+              '<div id="sub-fed-live-api" class="substatute-list open" data-count="' + fedItems.length + '">' + fedSubHtml + '</div>' +
+            '</div>';
 
           resultsDiv.insertAdjacentHTML('beforeend', fedCardHtml);
         });
       }
     }
+
       
         async function loadRecentBills() {
       const list = document.getElementById('recentBillsList');
