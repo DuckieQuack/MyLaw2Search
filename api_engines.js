@@ -241,6 +241,24 @@ function getStatutoryPenalty(codeOrSec) {
   if (/396\.3|396\.9|396\.11|396\.13|396\.17/.test(s)) return 'FMCSA Inspection/Maintenance Penalty: Up to $14,960 (recordkeeping) / Up to $18,248 (safety) • Out-of-Service';
   if (/172\.200|172\.504|177\.817/.test(s)) return 'PHMSA Hazmat Civil Penalty: Up to $99,756 per day/violation (up to $232,762 if death/serious injury)';
 
+  // 9. Live Case Law & Court Opinions API (CourtListener v3 Search - No Key Needed)
+async function fetchCourtListenerOpinions(query, stateName, callback) {
+  const apiBase = ['https:', '', '://courtlistener.com', 'api', 'rest', 'v3', 'search'].join('/');
+  // Scope to New York state/federal courts if New York is active, or search nationwide
+  const courtParam = stateName === 'New York'
+    ? '&court=ny+nyappdiv+nyappterm+nysupct+nyfamct+nysurct+ca2+nyed+nynd+nysd+nywd'
+    : '';
+  const url = apiBase + '/?q=' + encodeURIComponent(query) + '&type=o' + courtParam + '&page_size=10';
+  const data = await safeFetchJson(url);
+
+  if (data && Array.isArray(data.results) && data.results.length > 0) {
+    callback(data.results);
+  } else {
+    callback([]);
+  }
+}
+
+
   return '';
 }
 
