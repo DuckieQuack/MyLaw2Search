@@ -180,7 +180,7 @@ async function fetchNycLocalLaws(query, callback) {
 
   // 8. Statutory Fine, Points & Penalty Lookup Helper
 // 8. Expanded Statutory Fine, Points, Surcharges & Penalty Lookup Helper
-function getStatutoryPenalty(codeOrSec) {
+async function getStatutoryPenalty(codeOrSec) {
   const s = String(codeOrSec || '').toUpperCase().replace(/\s+/g, ' ');
 
   // ==========================================
