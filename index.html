@@ -327,29 +327,40 @@
 
       let html = '';
 
-      if (currentFilter === 'all' || currentFilter === 'state' || currentFilter === 'local') {
-        const cornellStateUrl = ['https:', '', 'www.law.cornell.edu', 'states', stateSlug].join('/');
-        const nySenateUrl = ['https:', '', 'www.nysenate.gov', 'legislation', 'laws', 'CONSOLIDATED'].join('/');
-        const stateCardId = 'state-portal-' + stateHyphen;
+            if (currentFilter === 'all' || currentFilter === 'local') {
+        const activeCityLabel = userCity ? (userCity + ', ' + activeState) : (activeState === 'New York' ? 'Binghamton / New York Municipalities' : activeState + ' Municipalities');
+        const ecodeSearchUrl = ['https:', '', 'ecode360.com', 'search'].join('/') + '?query=' + encodeURIComponent(topicQuery);
+        const binghamtonCodeUrl = ['https:', '', 'ecode360.com', 'BI0617'].join('/');
+        const broomeCountyUrl = ['https:', '', 'ecode360.com', 'BR1791'].join('/');
+        const municodeUrl = ['https:', '', '://municode.com'].join('/');
+        const nycAdminUrl = ['https:', '', '://amlegal.com', 'codes', 'newyorkcity', 'latest', 'overview'].join('/');
+        const localCardId = 'local-portal-' + stateHyphen;
 
         html +=
-          '<div class="statute-card" onclick="toggleSubstatutes(\'' + stateCardId + '\')">' +
-            '<div class="card-meta">' + escapeHTML(activeState.toUpperCase()) + ' STATUTES & CODES • AUTO-DETECTED JURISDICTION</div>' +
-            '<div class="card-title">' + escapeHTML(activeState) + ' Statutory Repositories for "' + escapeHTML(topicQuery) + '"</div>' +
-            '<div class="card-text">Official codified statutes, penal codes, and vehicle regulations for ' + escapeHTML(activeState) + '.</div>' +
-            '<div id="arrow-' + stateCardId + '" style="font-size:13px; font-weight:bold; color:#1a73e8;">▲ Hide Sub-Portals</div>' +
-            '<div id="sub-' + stateCardId + '" class="substatute-list open" data-count="2">' +
+          '<div class="statute-card" onclick="toggleSubstatutes(\'' + localCardId + '\')">' +
+            '<div class="card-meta">LOCAL & MUNICIPAL ORDINANCES • ' + escapeHTML(activeCityLabel.toUpperCase()) + '</div>' +
+            '<div class="card-title">City, Town & County Municipal Codes Matching "' + escapeHTML(topicQuery) + '"</div>' +
+            '<div class="card-text">Official zoning, parking, noise, property maintenance, and local municipal ordinances.</div>' +
+            '<div id="arrow-' + localCardId + '" style="font-size:13px; font-weight:bold; color:#1a73e8;">▲ Hide Municipal Portals</div>' +
+            '<div id="sub-' + localCardId + '" class="substatute-list open" data-count="4">' +
               '<div class="sub-item">' +
-                '<div style="font-weight:bold; color:#1a73e8; font-size:14px;">Cornell LII — ' + escapeHTML(activeState) + ' Annotated Statutes (.edu)</div>' +
-                '<div style="font-size:13px; color:#3c4043; margin:4px 0 6px 0;">Browse full state statutory titles, penal codes, and court rules for ' + escapeHTML(activeState) + '.</div>' +
-                '<a href="' + cornellStateUrl + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Open ' + escapeHTML(activeState) + ' Code Index ↗</a>' +
+                '<div style="font-weight:bold; color:#1a73e8; font-size:14px;">eCode360 Municipal Code Search (NY & Northeast Cities/Towns)</div>' +
+                '<div style="font-size:13px; color:#3c4043; margin:4px 0 6px 0;">Search local ordinances across thousands of New York & U.S. municipalities for "' + escapeHTML(topicQuery) + '".</div>' +
+                '<a href="' + ecodeSearchUrl + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Search eCode360 for "' + escapeHTML(topicQuery) + '" ↗</a>' +
               '</div>' +
               (activeState === 'New York'
-                ? '<div class="sub-item"><div style="font-weight:bold; color:#1a73e8; font-size:14px;">New York State Senate Open Legislation (.gov)</div><div style="font-size:13px; color:#3c4043; margin:4px 0 6px 0;">Official consolidated NY Penal Law, VTL, CPL, and municipal laws.</div><a href="' + nySenateUrl + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Browse NY Consolidated Laws ↗</a></div>'
+                ? '<div class="sub-item"><div style="font-weight:bold; color:#1a73e8; font-size:14px;">City of Binghamton & Broome County Official Codes (eCode360)</div><div style="font-size:13px; color:#3c4043; margin:4px 0 6px 0;">Direct access to City of Binghamton Charter/Code and Broome County Charter/Administrative Code.</div><a href="' + binghamtonCodeUrl + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">City of Binghamton Code ↗</a><a href="' + broomeCountyUrl + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Broome County Code ↗</a></div>' +
+                  '<div class="sub-item"><div style="font-weight:bold; color:#1a73e8; font-size:14px;">New York City Administrative Code & Charter</div><div style="font-size:13px; color:#3c4043; margin:4px 0 6px 0;">Official NYC local laws, TLC rules, building codes, and NYC traffic rules.</div><a href="' + nycAdminUrl + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Open NYC Administrative Code ↗</a></div>'
                 : '') +
+              '<div class="sub-item">' +
+                '<div style="font-weight:bold; color:#1a73e8; font-size:14px;">Municode Nationwide Municipal Code Library</div>' +
+                '<div style="font-size:13px; color:#3c4043; margin:4px 0 6px 0;">Browse city and county ordinances across all 50 states.</div>' +
+                '<a href="' + municodeUrl + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Browse Municode Library ↗</a>' +
+              '</div>' +
             '</div>' +
           '</div>';
       }
+
 
       if (matches.length > 0) {
         html += matches.map(function(s) {
