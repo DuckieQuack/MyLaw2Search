@@ -78,114 +78,19 @@
     <strong>Disclaimer:</strong> MyLaw2Search provides public statutory and regulatory text for informational purposes only and does not constitute legal advice. Always verify current statutes with an official government source or licensed attorney.
   </footer>
   <script src="law.js"></script>
-  <script src="ny_traffic_violations.js"></script>
-  <script src="dot_regulations.js"></script>
+<script src="ny_traffic_violations.js"></script>
+<script src="dot_regulations.js"></script>
+<script src="api_engines.js"></script>
+
   
     <script>
     let currentFilter = 'all';
     let userCity = '';
     let userState = '';
-              const NY_SENATE_KEY = 'A3vbNaM9sFJ7OJvDrEaeyXw0q7acqZaF';
+    const NY_SENATE_KEY = API_KEYS.NY_SENATE;
 
-    async function safeFetchJson(url, timeoutMs = 8000) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        const res = await fetch(url, { signal: controller.signal });
-        clearTimeout(timer);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return await res.json();
-      } catch (err) {
-        clearTimeout(timer);
-        console.warn('API fallback triggered:', url, err.message);
-        return null;
-      }
-    }
+    const STATE_MAP = {
 
-    async function fetchNySenateLaws(query, callback) {
-      const base = ['https:', '', 'legislation.nysenate.gov', 'api', '3', 'laws', 'search'].join('/');
-      const url = base + '?term=' + encodeURIComponent(query) + '&limit=15&key=' + encodeURIComponent(NY_SENATE_KEY);
-      const data = await safeFetchJson(url);
-
-      if (data && data.success && data.result && Array.isArray(data.result.items)) {
-        const priorityOrder = { PEN: 1, VAT: 2, CPL: 3, CVP: 4 };
-        const sorted = data.result.items.sort(function(a, b) {
-          const lawA = (a.result || a).lawId || '';
-          const lawB = (b.result || b).lawId || '';
-          return (priorityOrder[lawA] || 99) - (priorityOrder[lawB] || 99);
-        });
-        callback(sorted);
-      } else {
-        callback([]);
-      }
-    }
-
-                async function fetchFederalEcfr(query, filterType, callback) {
-                      const OPEN_STATES_KEY = 'YOUR_FREE_OPENSTATES_KEY'; // Free at openstates.org/accounts/profile/
-
-    // 1. Live NYC Open Data API (Socrata JSON - No API Key Required)
-    async function fetchNycLocalLaws(query, callback) {
-      const nycBase = ['https:', '', 'data.cityofnewyork.us', 'resource', '2d74-3v3m.json'].join('/');
-      const url = nycBase + '?$q=' + encodeURIComponent(query) + '&$limit=8';
-      const data = await safeFetchJson(url);
-
-      if (Array.isArray(data) && data.length > 0) {
-        callback(data);
-      } else {
-        callback([]);
-      }
-    }
-
-    // 2. Live NY Open Legislation Municipal Statutes (GMU, TWN, VIL, MHR)
-    async function fetchNyMunicipalLaws(query, callback) {
-      const base = ['https:', '', 'legislation.nysenate.gov', 'api', '3', 'laws', 'search'].join('/');
-      const url = base + '?term=' + encodeURIComponent(query + ' AND (lawId:GMU OR lawId:TWN OR lawId:VIL OR lawId:MHR)') + '&limit=10&key=' + encodeURIComponent(NY_SENATE_KEY);
-      const data = await safeFetchJson(url);
-
-      if (data && data.success && data.result && Array.isArray(data.result.items)) {
-        callback(data.result.items);
-      } else {
-        callback([]);
-      }
-    }
-
-    // 3. Live Open States API (All 50 States Legislation)
-    async function fetchOpenStatesBills(stateName, query, callback) {
-      if (!OPEN_STATES_KEY || OPEN_STATES_KEY === 'YOUR_FREE_OPENSTATES_KEY') {
-        callback([]);
-        return;
-      }
-      const base = ['https:', '', 'v3.openstates.org', 'bills'].join('/');
-      const url = base + '?jurisdiction=' + encodeURIComponent(stateName) + '&q=' + encodeURIComponent(query) + '&per_page=8&apikey=' + encodeURIComponent(OPEN_STATES_KEY);
-      const data = await safeFetchJson(url);
-
-      if (data && Array.isArray(data.results)) {
-        callback(data.results);
-      } else {
-        callback([]);
-      }
-    }
-
-      const apiBase = ['https:', '', 'www.ecfr.gov', 'api', 'search', 'v1', 'results'].join('/');
-      const agencyParam = filterType === 'dot'
-        ? '&agency_slugs[]=transportation-department&agency_slugs[]=federal-motor-carrier-safety-administration'
-        : '';
-      const url = apiBase + '?query=' + encodeURIComponent(query) + agencyParam + '&per_page=10';
-      const data = await safeFetchJson(url);
-
-      if (data && Array.isArray(data.results) && data.results.length > 0) {
-        callback(data.results);
-      } else {
-        callback([]);
-      }
-    }
-
-
-
-
-
-
-          const STATE_MAP = {
       "alabama":"Alabama","al":"Alabama","alaska":"Alaska","ak":"Alaska","arizona":"Arizona","az":"Arizona",
       "arkansas":"Arkansas","ar":"Arkansas","california":"California","ca":"California","colorado":"Colorado","co":"Colorado",
       "connecticut":"Connecticut","ct":"Connecticut","delaware":"Delaware","de":"Delaware","florida":"Florida","fl":"Florida",
