@@ -258,6 +258,11 @@
       const resultsDiv = document.getElementById('results');
       if (!rawQuery) return;
 
+      if (typeof updateSearchUrlParams === 'function') {
+        updateSearchUrlParams(rawQuery, currentFilter);
+      }
+
+
       const billsBox = document.getElementById('recentBillsBox');
       if (billsBox) billsBox.style.display = 'none';
 
@@ -325,15 +330,14 @@
             '</div>' +
           '</div>';
       }
-
-                // 3. Local & Municipal Portals Card
+      // 3. Local & Municipal Portals Card
       if (currentFilter === 'all' || currentFilter === 'local') {
         const activeCityLabel = userCity ? (userCity + ', ' + activeState) : (activeState === 'New York' ? 'Binghamton / New York Municipalities' : activeState + ' Municipalities');
-        const ecodeSearchUrl = ['https:', '', '://generalcode.com', 'library', ''].join('/');
+        const ecodeSearchUrl = ['https:', '', 'www.icccodesolutions.org', 'code-library', ''].join('/');
         const binghamtonCodeUrl = ['https:', '', 'ecode360.com', 'BI0617'].join('/');
         const broomeCountyUrl = ['https:', '', 'ecode360.com', 'BR1791'].join('/');
-        const municodeUrl = ['https:', '', '://municode.com'].join('/');
-        const nycAdminUrl = ['https:', '', '://amlegal.com', 'codes', 'newyorkcity', 'latest', 'overview'].join('/');
+        const municodeUrl = ['https:', '', 'library.municode.com'].join('/');
+        const nycAdminUrl = ['https:', '', 'codelibrary.amlegal.com', 'codes', 'newyorkcity', 'latest', 'overview'].join('/');
         const localCardId = 'local-portal-' + stateHyphen;
 
         html +=
@@ -344,9 +348,9 @@
             '<div id="arrow-' + localCardId + '" style="font-size:13px; font-weight:bold; color:#1a73e8;">▲ Hide Municipal Portals</div>' +
             '<div id="sub-' + localCardId + '" class="substatute-list open" data-count="4">' +
               '<div class="sub-item">' +
-                '<div style="font-weight:bold; color:#1a73e8; font-size:14px;">eCode360 Municipal Code Directory (NY & Northeast Cities/Towns)</div>' +
+                '<div style="font-weight:bold; color:#1a73e8; font-size:14px;">eCode360 / ICC Code Library (NY & Northeast Cities/Towns)</div>' +
                 '<div style="font-size:13px; color:#3c4043; margin:4px 0 6px 0;">Browse local ordinances across thousands of New York & U.S. municipalities.</div>' +
-                '<a href="' + ecodeSearchUrl + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Open eCode360 Directory ↗</a>' +
+                '<a href="' + ecodeSearchUrl + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Open eCode360 / ICC Code Library ↗</a>' +
               '</div>' +
               (activeState === 'New York'
                 ? '<div class="sub-item"><div style="font-weight:bold; color:#1a73e8; font-size:14px;">City of Binghamton & Broome County Official Codes (eCode360)</div><div style="font-size:13px; color:#3c4043; margin:4px 0 6px 0;">Direct access to City of Binghamton Charter/Code and Broome County Charter/Administrative Code.</div><a href="' + binghamtonCodeUrl + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">City of Binghamton Code ↗</a><a href="' + broomeCountyUrl + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Broome County Code ↗</a></div>' +
@@ -540,8 +544,9 @@
 
                  if (!cases || cases.length === 0) {
          if (currentFilter === 'caselaw') {
-           const clSearchUrl = ['https:', '', '://courtlistener.com', ''].join('/') + '?q=' + encodeURIComponent(topicQuery) + '&type=o';
-           const scholarUrl = ['https:', '', '://google.com', 'scholar'].join('/') + '?as_sdt=2006&q=' + encodeURIComponent(topicQuery);
+          const clSearchUrl = ['https:', '', '://courtlistener.com', ''].join('/') + '?q=' + encodeURIComponent(topicQuery) + '&type=o';
+          const scholarUrl = ['https:', '', '://google.com', 'scholar'].join('/') + '?as_sdt=2006&q=' + encodeURIComponent(topicQuery);
+
            resultsDiv.insertAdjacentHTML(
              'beforeend',
              '<div class="statute-card" onclick="window.open(\'' + clSearchUrl + '\', \'_blank\')">' +
@@ -637,7 +642,24 @@
     }
 
 
-    loadRecentBills();
+        loadRecentBills();
+
+    window.addEventListener('DOMContentLoaded', function() {
+      const params = new URLSearchParams(window.location.search);
+      const savedQ = params.get('q');
+      const savedFilter = params.get('filter');
+      if (savedFilter) {
+        const targetBtn = Array.from(document.querySelectorAll('.filter-btn')).find(function(b) {
+          return b.getAttribute('onclick') && b.getAttribute('onclick').includes("'" + savedFilter + "'");
+        });
+        if (targetBtn) setFilter(savedFilter, targetBtn);
+      }
+      if (savedQ) {
+        document.getElementById('searchInput').value = savedQ;
+        runSearch();
+      }
+    });
+
   </script>
 </body>
 </html>
