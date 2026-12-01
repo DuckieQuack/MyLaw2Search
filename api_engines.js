@@ -150,6 +150,32 @@ function parseDirectCitation(rawQuery) {
       url: url
     };
   }
+  // 6. Live NY Open Legislation Municipal Statutes (GMU, TWN, VIL, MHR)
+async function fetchNyMunicipalLaws(query, callback) {
+  const base = ['https:', '', 'legislation.nysenate.gov', 'api', '3', 'laws', 'search'].join('/');
+  const url = base + '?term=' + encodeURIComponent(query + ' AND (lawId:GMU OR lawId:TWN OR lawId:VIL OR lawId:MHR)') + '&limit=10&key=' + encodeURIComponent(API_KEYS.NY_SENATE);
+  const data = await safeFetchJson(url);
+
+  if (data && data.success && data.result && Array.isArray(data.result.items)) {
+    callback(data.result.items);
+  } else {
+    callback([]);
+  }
+}
+
+// 7. Live NYC Open Data API (Socrata JSON - No API Key Required)
+async function fetchNycLocalLaws(query, callback) {
+  const nycBase = ['https:', '', 'data.cityofnewyork.us', 'resource', '2d74-3v3m.json'].join('/');
+  const url = nycBase + '?$q=' + encodeURIComponent(query) + '&$limit=8';
+  const data = await safeFetchJson(url);
+
+  if (Array.isArray(data) && data.length > 0) {
+    callback(data);
+  } else {
+    callback([]);
+  }
+}
+
 
   return null;
 }
