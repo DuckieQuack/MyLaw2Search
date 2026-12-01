@@ -4,7 +4,7 @@
 
 const API_KEYS = {
   NY_SENATE: 'A3vbNaM9sFJ7OJvDrEaeyXw0q7acqZaF',
-  OPEN_STATES: 'YOUR_FREE_OPENSTATES_KEY' // Free key at openstates.org/accounts/profile/
+  OPEN_STATES: 'ab609b45-3faf-4110-9fc6-a2429cbeda55'
 };
 
 // 1. Safe JSON Fetcher with 8-second timeout (prevents UI freezes)
