@@ -150,6 +150,8 @@ function parseDirectCitation(rawQuery) {
       url: url
     };
   }
+  return null;
+}
   // 6. Live NY Open Legislation Municipal Statutes (GMU, TWN, VIL, MHR)
 async function fetchNyMunicipalLaws(query, callback) {
   const base = ['https:', '', 'legislation.nysenate.gov', 'api', '3', 'laws', 'search'].join('/');
@@ -239,13 +241,16 @@ function getStatutoryPenalty(codeOrSec) {
   if (/393\.40|393\.42|393\.45|393\.47|393\.55|393\.75|393\.11|393\.95/.test(s)) return 'FMCSA Equipment Penalty: Up to $18,248 per violation • Roadside Out-of-Service Order if critical defect';
   if (/393\.100|393\.102|393\.110/.test(s)) return 'FMCSA Cargo Securement Penalty: Up to $18,248 per violation • Immediate Roadside Out-of-Service Order';
   if (/396\.3|396\.9|396\.11|396\.13|396\.17/.test(s)) return 'FMCSA Inspection/Maintenance Penalty: Up to $14,960 (recordkeeping) / Up to $18,248 (safety) • Out-of-Service';
-  if (/172\.200|172\.504|177\.817/.test(s)) return 'PHMSA Hazmat Civil Penalty: Up to $99,756 per day/violation (up to $232,762 if death/serious injury)';
+ if (/172\.200|172\.504|177\.817/.test(s)) return 'PHMSA Hazmat Civil Penalty: Up to $99,756 per day/violation (up to $232,762 if death/serious injury)';
 
- // 9. Live Case Law & Court Opinions API (CourtListener v4 Search)
-const COURTLISTENER_TOKEN = 'dca83942b7a367efef8c5bdd45e1970cfc593ed8'; // Optional free token at ://courtlistener.com
+  return '';
+}
+
+// 9. Live Case Law & Court Opinions API (CourtListener v4 Search)
+const COURTLISTENER_TOKEN = 'dca83942b7a367efef8c5bdd45e1970cfc593ed8';
 
 async function fetchCourtListenerOpinions(query, stateName, callback) {
-  if (!COURTLISTENER_TOKEN || COURTLISTENER_TOKEN === 'dca83942b7a367efef8c5bdd45e1970cfc593ed8') {
+  if (!COURTLISTENER_TOKEN) {
     callback([]);
     return;
   }
@@ -267,12 +272,20 @@ async function fetchCourtListenerOpinions(query, stateName, callback) {
   }
 }
 
+  const apiBase = ['https:', '', '://courtlistener.com', 'api', 'rest', 'v4', 'search'].join('/');
+  const courtParam = stateName === 'New York'
+    ? '&court=ny+nyappdiv+nyappterm+nysupct+ca2+nyed+nynd+nysd+nywd'
+    : '';
+  const url = apiBase + '/?q=' + encodeURIComponent(query) + '&type=o' + courtParam;
 
-
-  return '';
-}
-
-
-
-  return null;
+   try {
+    const res = await fetch(url, {
+      headers: { 'Authorization': 'Token ' + COURTLISTENER_TOKEN }
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    callback(Array.isArray(data.results) ? data.results : []);
+  } catch (err) {
+    callback([]);
+  }
 }
